@@ -3,7 +3,7 @@
 import { Canvas } from '@react-three/fiber';
 import { Leva, useControls } from 'leva';
 import { Grid, PerspectiveCamera } from '@react-three/drei';
-import { PCFSoftShadowMap } from 'three';
+import { PCFShadowMap } from 'three';
 import { RocksAnimation } from './RocksAnimation';
 import { RocksLighting } from './RocksLighting';
 import { RocksStackObject } from './RocksStackObject';
@@ -41,7 +41,7 @@ export function Rocks3DScene({ className }: { className?: string }) {
       id={animationIds.home3DContainer}
       className={cn('fixed top-0 h-screen w-screen', className)}
     >
-      <Canvas shadows={{ type: PCFSoftShadowMap }} camera={{ fov: 60 }}>
+      <Canvas shadows={{ type: PCFShadowMap }} camera={{ fov: 60 }}>
         <TurnTableMouseControlled speedX={1.25} speedY={0.05}>
           <RocksStackObject />
           <RocksLighting />

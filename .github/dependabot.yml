@@ -26,12 +26,6 @@ updates:
           - 'minor'
           - 'patch'
     ignore:
-      # From 0.182 on, the shadows and the shading of the rocks change slightly.
-      # Compare with `tests/visual` before updating.
-      - dependency-name: 'three'
-        versions: ['>=0.182.0']
-      - dependency-name: '@types/three'
-        versions: ['>=0.182.0']
       # Version 2.1 has other shapes for some icons
       - dependency-name: '@phosphor-icons/react'
         versions: ['>=2.1.0']

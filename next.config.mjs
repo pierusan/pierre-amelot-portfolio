@@ -37,10 +37,18 @@ const nextConfig = {
     qualities: [75, 100],
     // Defaults of Next.js 14. 16 was removed since then
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Keep optimized images for 31 days. The storage bucket only allows an hour,
-    // so the same few images were optimized again all day long, which used up the
-    // allowance of Vercel. To replace an image, upload it with another name.
-    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Keep optimized images for a year, the longest that Vercel can cache
+    // something. Every image is resized to several widths, and Vercel counts each
+    // one as an "image optimization", with a monthly allowance. It does it again
+    // once the cache expires. That's after an hour without this setting, because
+    // the storage bucket sends `cache-control: max-age=3600`, so a hundred images
+    // that never change added up to thousands of optimizations.
+    //
+    // The drawback: replacing a file in the bucket doesn't update the website. To
+    // change an image, either
+    // - upload it with another name, and use that name in the code (safest)
+    // - or keep the name and run `npx vercel cache invalidate --srcimg <image URL>`
+    minimumCacheTTL: 60 * 60 * 24 * 365,
     remotePatterns: [
       {
         protocol: 'https',

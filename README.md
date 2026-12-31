@@ -60,6 +60,9 @@ image placeholders for remote images so I wrote
 [Plaiceholder](https://plaiceholder.co/docs) library to generate them for all
 the images in my bucket.
 
+Vercel keeps the optimized images for a year. To replace an image, upload it
+with another name. `next.config.mjs` explains why, and what else can be done.
+
 ## CI
 
 My CI pipeline is definitely overkill since I'm alone on this project, but it
@@ -75,6 +78,19 @@ notes, and deploys the portfolio to production.
 
 I hooked the dev, staging, and prod deployments to Github Deployments for a
 nicer overview and links in the github UI.
+
+## Security Alerts
+
+`overrides` in `package.json` replaces outdated packages that other packages
+insist on, which `npm audit` and Dependabot warn about:
+
+- `css-select`, `css-what`, and `domutils` are used by SVGR to optimize the SVG
+  icons during the build
+- All the others come from `@vercel/cli-support`, a part of the Vercel CLI which
+  is only installed on systems like FreeBSD, so they never run on Mac, Windows,
+  Linux, or in CI. They are only there to clear the alerts.
+
+An override can be removed once `npm audit` stays silent without it.
 
 ## File Structure
 

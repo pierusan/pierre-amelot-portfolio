@@ -12,7 +12,7 @@
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
       {
@@ -28,6 +28,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts", // Necessary because hidden folder
+    ".next/dev/types/**/*.ts",
     // Unnecessary but included for clarity
     "mdx-types.d.ts",
     "svgr-types.d.ts",

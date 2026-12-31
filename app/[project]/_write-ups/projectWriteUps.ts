@@ -1,3 +1,4 @@
+import { type JSX } from 'react';
 import { type MDXProps } from 'mdx/types';
 import FleetguideSurroundView, {
   tableOfContents as FleetguideSurroundViewToC,

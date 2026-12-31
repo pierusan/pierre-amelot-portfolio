@@ -58,7 +58,12 @@ export const metadata: Metadata = {
 
 export function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${spaceMono.variable}`}>
+    <html
+      lang="en"
+      className={`${spaceMono.variable}`}
+      // globals.css enables smooth scrolling. This disables it when changing page
+      data-scroll-behavior="smooth"
+    >
       <body
         className={cn(
           // Add max width for body and center the content on very large screens

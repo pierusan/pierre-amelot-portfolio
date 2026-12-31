@@ -1,20 +1,23 @@
+import { fileURLToPath } from 'node:url';
 import createMDX from '@next/mdx';
-import rehypeSlug from 'rehype-slug';
-import { rehypeExportToc } from './rehypeExportToc.mjs';
 
 const withMDX = createMDX({
   extension: /\.mdx?$/,
   options: {
     remarkPlugins: [],
+    // Turbopack needs the names of the plugins rather than their functions
     rehypePlugins: [
       // Add ids to headings (to link to them in the ToC)
-      rehypeSlug,
+      'rehype-slug',
       // Export the file table of contents during compilation. This is more
       // flexible than the approach of https://github.com/remarkjs/remark-toc
       // which injects it directly as a unordered list in the markdown. If we
       // need to use the ToC in the markdown, it can be still be passed as a
       // prop to the MDX component.
-      [rehypeExportToc, { namedExport: 'tableOfContents' }],
+      [
+        fileURLToPath(new URL('rehypeExportToc.mjs', import.meta.url)),
+        { namedExport: 'tableOfContents' },
+      ],
     ],
   },
 });
@@ -30,6 +33,14 @@ const nextConfig = {
   // https://docs.pmnd.rs/react-three-fiber/getting-started/installation#next.js-13.1-or-latest-version
   transpilePackages: ['three'],
   images: {
+    // Next.js only allows 75 by default, and silently lowers higher values
+    qualities: [75, 100],
+    // Defaults of Next.js 14. 16 was removed since then
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Keep optimized images for 31 days. The storage bucket only allows an hour,
+    // so the same few images were optimized again all day long, which used up the
+    // allowance of Vercel. To replace an image, upload it with another name.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       {
         protocol: 'https',
@@ -39,43 +50,19 @@ const nextConfig = {
       },
     ],
   },
-  experimental: {
-    typedRoutes: true,
-    // Can't use Rust for now because plugins aren't supported as of Nov 2023
-    // mdxRs: true,
-  },
-  // The svgr docs don't seem to work with latest Next so we're using the fix
-  // mentioned here:
-  // https://github.com/vercel/next.js/issues/48177#issuecomment-1557354538
-  webpack(config) {
-    // Configures webpack to handle SVG files with SVGR. SVGR optimizes and transforms SVG files
-    // into React components. See https://react-svgr.com/docs/next/
-
-    // Grab the existing rule that handles SVG imports
-    const fileLoaderRule = config.module.rules.find((rule) =>
-      rule.test?.test?.('.svg')
-    );
-
-    config.module.rules.push(
-      // Reapply the existing rule, but only for svg imports ending in ?url
-      {
-        ...fileLoaderRule,
-        test: /\.svg$/i,
-        resourceQuery: /url/, // *.svg?url
-      },
-      // Convert all other *.svg imports to React components
-      {
-        test: /\.svg$/i,
-        issuer: fileLoaderRule.issuer,
-        resourceQuery: { not: [...fileLoaderRule.resourceQuery.not, /url/] }, // exclude if *.svg?url
-        use: ['@svgr/webpack'],
-      }
-    );
-
-    // Modify the file loader rule to ignore *.svg, since we have it handled now.
-    fileLoaderRule.exclude = /\.svg$/i;
-
-    return config;
+  typedRoutes: true,
+  turbopack: {
+    rules: {
+      // SVG files are imported as React components with SVGR, except for the ones
+      // ending in ?url
+      '*.svg': [
+        {
+          condition: { not: { query: /url/ } },
+          loaders: ['@svgr/webpack'],
+          as: '*.js',
+        },
+      ],
+    },
   },
 };
 

@@ -279,8 +279,9 @@ async function reuseImage(route, session) {
   return route.continue();
 }
 
-// Load everything up front so network speed doesn't affect a screenshot
-const loadAllImages = (page) =>
+// Load all the images up front and stop the videos, so that network speed doesn't
+// affect a screenshot
+const prepareMedia = (page) =>
   page.evaluate(async () => {
     for (const image of document.images) image.loading = 'eager';
     const loaded = (image) =>
@@ -290,6 +291,10 @@ const loadAllImages = (page) =>
         image.addEventListener('error', resolve, { once: true });
       });
     await Promise.all([...document.images].map((image) => loaded(image)));
+    for (const video of document.querySelectorAll('video')) {
+      video.pause();
+      video.style.visibility = 'hidden';
+    }
   });
 
 async function openPage(browser, viewportName, pathname, name) {
@@ -363,12 +368,8 @@ async function openPage(browser, viewportName, pathname, name) {
       }
     }
     await document.fonts.ready;
-    for (const video of document.querySelectorAll('video')) {
-      video.pause();
-      video.style.visibility = 'hidden';
-    }
   });
-  await loadAllImages(page);
+  await prepareMedia(page);
   await sleep(1500);
   // From here on, time only passes when we say so
   await page.clock.pauseAt(new Date('2026-01-01T12:02:00Z'));
@@ -588,12 +589,20 @@ for (const viewport of Object.keys(viewports)) {
         }
         await page.locator(pathname === '/' ? '#intro' : 'main h1').waitFor();
         await session.advance(50);
-        // Changing page doesn't scroll smoothly, even though anchors do
-        const scrollY = await page.evaluate(() => Math.round(window.scrollY));
-        positions.push({ label, pathname, scrollY });
-        await loadAllImages(page);
+        // Changing page jumps to the top, even though anchors scroll smoothly
+        const isBack = label.includes('back');
+        const scrollYAtFirst = await page.evaluate(() => scrollY);
+        await prepareMedia(page);
         await session.waitForScrollEnd();
         await session.advance(2000);
+        await session.waitForScrollEnd();
+        const scrollYInTheEnd = await page.evaluate(() => scrollY);
+        positions.push({
+          label,
+          pathname,
+          scrollYAtFirst: isBack ? undefined : scrollYAtFirst,
+          scrollYInTheEnd,
+        });
         await session.shot(label);
       };
       const card = page.locator('a[rel=bookmark]').first();
@@ -604,9 +613,10 @@ for (const viewport of Object.keys(viewports)) {
       await arrive(first, '1-first-project');
       const next = page.locator('nav.justify-between > a').last();
       const second = await next.getAttribute('href');
-      await next.scrollIntoViewIfNeeded();
-      await session.advance(300);
-      await next.click();
+      // Leave from a known position, to check that going back restores it
+      await session.scrollTo(2000);
+      await session.advance(1000);
+      await next.evaluate((link) => link.click());
       await arrive(second, '2-next-project');
       await page.goBack();
       await arrive(first, '3-back');

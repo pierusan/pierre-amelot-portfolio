@@ -88,12 +88,12 @@ export function ProjectFooterNav({ project }: { project: WrittenProject }) {
   );
 }
 
-export function ProjectPage({
+export async function ProjectPage({
   params,
 }: {
-  params: { project: WrittenProject };
+  params: Promise<{ project: WrittenProject }>;
 }) {
-  const { project } = params;
+  const { project } = await params;
   const ProjectContent = projectWriteUps[project].content;
 
   return (

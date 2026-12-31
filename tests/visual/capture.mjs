@@ -718,9 +718,12 @@ scenarios['icons-desktop'] = {
   },
 };
 
+// No filter gives [''], which is part of every name
+const nameParts = filter.split(',');
 const names = Object.keys(scenarios).filter((name) =>
-  new RegExp(filter).test(name)
+  nameParts.some((part) => name.includes(part))
 );
+if (names.length === 0) throw new Error(`No scenario matches ${filter}`);
 await mkdir(outputFolder, { recursive: true });
 const browser = await playwright[browserName].launch(
   browserName === 'chromium'

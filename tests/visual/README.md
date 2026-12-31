@@ -22,9 +22,9 @@ REUSE_IMAGES=/tmp/images node tests/visual/capture.mjs http://localhost:3000 /tm
 node tests/visual/compare.mjs /tmp/live1,/tmp/live2 /tmp/local /tmp/differences
 ```
 
-Side by side images of what changed are in the last folder. Add a regular
-expression at the end of a capture command to only run some scenarios, such as
-`'home-motion|hypnovr-mobile'`.
+Side by side images of what changed are in the last folder. To only run some
+scenarios, add parts of their names at the end of a capture command, separated
+by commas, such as `home-motion,hypnovr-mobile`.
 
 What isn't covered:
 

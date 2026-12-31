@@ -43,15 +43,11 @@ jobs:
           echo "Read releases: HTTP $code"
           grep -i '^github-authentication-token-expiration' headers.txt || echo "No expiry reported"
           [ "$code" = 200 ]
-      - name: Deploy key
+      # Same as in the release workflow
+      - name: Checkout with the deploy key
         if: always()
-        env:
-          KEY: ${{ secrets.TAG_PUSH_DEPLOY_KEY }}
-        run: |
-          [ -n "$KEY" ] || { echo "Secret is not set"; exit 1; }
-          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
-          mkdir -p ~/.ssh
-          curl -s https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > ~/.ssh/known_hosts
-          GIT_SSH_COMMAND='ssh -i key -o IdentitiesOnly=yes' \
-            git ls-remote "git@github.com:$GITHUB_REPOSITORY.git" refs/heads/main
-          rm -f key
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ssh-key: ${{ secrets.TAG_PUSH_DEPLOY_KEY }}
+      - name: Deploy key can push (dry run, nothing is written)
+        run: git push --dry-run origin HEAD:refs/heads/token-check-dry-run

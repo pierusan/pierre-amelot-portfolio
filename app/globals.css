@@ -1,6 +1,20 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@config '../tailwind.config.ts';
+
+/* Otherwise `theme(screens.*)` gives these instead of the ones of the config */
+@theme {
+  --breakpoint-*: initial;
+}
+
+/* Only on devices with a mouse. Some touch devices also match `hover: hover` */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 
 /* Takes the same space as Space Mono until it's loaded */
 @font-face {
@@ -36,8 +50,7 @@
 }
 
 ::selection {
-  @apply bg-highlight;
-  @apply bg-opacity-60;
+  background-color: rgb(15 118 110 / 0.6); /* highlight */
   @apply text-main-strong;
 }
 
@@ -46,7 +59,15 @@ html {
   scroll-padding-top: theme(height.header-mobile);
 }
 
-@screen md {
+/* Like in Tailwind 3 */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (min-width: theme(screens.md)) {
   html {
     scroll-padding-top: 0;
   }

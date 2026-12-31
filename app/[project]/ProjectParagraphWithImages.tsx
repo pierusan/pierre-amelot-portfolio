@@ -20,7 +20,7 @@ export function ProjectParagraphWithImages({
     <div>
       <div
         className={cn(
-          'float-left pr-2xs pt-3xs',
+          'float-left pt-3xs pr-2xs',
           'flex flex-col gap-[0.25rem]',
           imageClassName
         )}

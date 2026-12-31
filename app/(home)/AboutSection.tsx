@@ -186,7 +186,7 @@ function AboutPicture({ className }: { className?: string }) {
       {/* Overlayed hidden on hover */}
       <RemoteImage
         name="profile_pic_red_bg"
-        className={cn('transition-opacity [grid-column:1] [grid-row:1]')}
+        className={cn('[grid-column:1] [grid-row:1] transition-opacity')}
         sizes={`${profileImageWidth}`}
       />
     </div>
@@ -285,7 +285,7 @@ function Subscription({
         </div>
       )}
       {highlights && (
-        <ul className={cn('flex flex-col gap-[0.125rem]', 'pl-[2rem] pt-3xs')}>
+        <ul className={cn('flex flex-col gap-[0.125rem]', 'pt-3xs pl-[2rem]')}>
           {highlights.map(
             ({
               type: highlightType,

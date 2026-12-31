@@ -60,13 +60,13 @@ export function ProjectFooterNav({ project }: { project: WrittenProject }) {
 
   return (
     <nav
-      className={cn('absolute bottom-0 left-0 right-0', 'flex justify-between')}
+      className={cn('absolute right-0 bottom-0 left-0', 'flex justify-between')}
     >
       <Link
         className={cn(
           'p-md',
           'flex flex-nowrap items-center gap-[1rem]',
-          'uppercase text-main-subtle transition-colors hover:text-main'
+          'text-main-subtle uppercase transition-colors hover:text-main'
         )}
         href={`/${previousProj}`}
       >
@@ -77,7 +77,7 @@ export function ProjectFooterNav({ project }: { project: WrittenProject }) {
         className={cn(
           'p-md',
           'flex flex-nowrap items-center gap-[1rem]',
-          'uppercase text-main-subtle transition-colors hover:text-main'
+          'text-main-subtle uppercase transition-colors hover:text-main'
         )}
         href={`/${nextProj}`}
       >

@@ -9,7 +9,7 @@ export function ProjectBadges({ projectKey }: { projectKey: ProjectKey }) {
     <div className={cn('mb-14 flex flex-col gap-[1.5rem]')}>
       {Object.entries(projectBadges).map(([category, badges]) => (
         <dl className="flex items-start gap-xs" key={category}>
-          <dt className="pt-[3px] text-details-md uppercase tracking-wider text-main-subtle">
+          <dt className="pt-[3px] text-details-md tracking-wider text-main-subtle uppercase">
             {category}
           </dt>
           <dd>

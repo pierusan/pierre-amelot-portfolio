@@ -319,7 +319,7 @@ export function IntroWithCaptions({ className }: { className?: string }) {
         <div>
           <h1
             className={cn(
-              'mb-[theme(gap.2xl)] text-heading-lg ',
+              'mb-[theme(gap.2xl)] text-heading-lg',
               // On small screens, the name will be in the header
               'hidden md:block'
             )}

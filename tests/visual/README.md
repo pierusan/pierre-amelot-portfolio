@@ -28,6 +28,9 @@ expression at the end of a capture command to only run some scenarios, such as
 
 What isn't covered:
 
+- Only three widths are captured: 390, 900, and 1440 pixels. After a change to
+  Tailwind or its breakpoints, change `viewports` in `capture.mjs` to check
+  others too, such as 1100 and 1920.
 - The clock is controlled by the script, and there is no graphics card. It
   doesn't tell if the animations are smooth on a real device.
 - Animated GIFs and videos are replaced by a still image. It only checks that

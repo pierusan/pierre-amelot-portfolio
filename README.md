@@ -42,6 +42,12 @@ nvm install && nvm use && npm install
 npm run dev
 ```
 
+# Check That Nothing Changed Visually
+
+Before updating libraries, or releasing, compare a build with the live website:
+screenshots, animations, and styles of the elements. See
+[tests/visual](./tests/visual/README.md).
+
 # Implementation Decisions
 
 ## Images

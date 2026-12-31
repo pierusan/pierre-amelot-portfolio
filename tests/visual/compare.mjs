@@ -123,9 +123,13 @@ async function compareImages(file) {
   }
 }
 
-// The domain, and the way Next.js names assets and animations, don't matter.
-// Neither does the prefix in the list of properties to transition, since browsers
-// know that it's the same property.
+// What Tailwind 4 transitions on top of Tailwind 3. The outline always has the
+// color of the text, transforms are split in several properties, and browsers
+// don't animate the others.
+const newTransitionProperties =
+  /, (?:-webkit-backdrop-filter|outline-color|translate|scale|rotate|display|content-visibility|overlay|pointer-events|--tw-gradient-\w+)(?=[",])/g;
+
+// The domain, and the way Next.js names assets and animations, don't matter
 const normalize = (value, property) => {
   let text = JSON.stringify(value)?.replaceAll(
     /https?:\/\/[^"/]+\/_next\/static\/(?:media|immutable)\/([\w-]+)\.[^"\\]*\.(\w+)/g,
@@ -138,8 +142,14 @@ const normalize = (value, property) => {
     );
   }
   if (property === 'transitionProperty') {
-    text = text?.replace(', -webkit-backdrop-filter', '');
+    text = text?.replaceAll(newTransitionProperties, '');
   }
+  // Fully transparent shadows
+  if (property === 'boxShadow') {
+    text = text?.replaceAll('rgba(0, 0, 0, 0) 0px 0px 0px 0px, ', '');
+  }
+  // New lines in the source are the same as spaces in the page
+  if (property === 'text') text = text?.replaceAll(String.raw`\n`, ' ');
   return text;
 };
 
@@ -170,7 +180,14 @@ async function compareElements(file) {
               after.style[property],
             ])
           : [[key, before[key], after[key]]];
+      const isAnimated = [before, after].some(
+        ({ style }) => style && style.animationName !== 'none'
+      );
       for (const [property, x, y] of pairs) {
+        // How long an animation takes doesn't matter when there is none
+        if (/^animation(Duration|Delay|Timing)/.test(property) && !isAnimated) {
+          continue;
+        }
         if (normalize(x, property) === normalize(y, property)) continue;
         const change = `${property}: ${normalize(x, property)} -> ${normalize(
           y,

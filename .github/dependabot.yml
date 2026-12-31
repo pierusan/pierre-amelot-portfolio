@@ -25,16 +25,25 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
-    # Warnings started to appear in Next 14.0.2 in dev mode due to DREI.
-    # https://github.com/vercel/next.js/issues/58557 Don't update to it and see
-    # if the next version fixes it, along with the r3f-perf issue
     ignore:
-      - dependency-name: 'next'
-        versions: ['14.0.2', '14.0.3']
-      - dependency-name: '@next/mdx'
-        versions: ['14.0.2', '14.0.3']
-      - dependency-name: 'eslint-config-next'
-        versions: ['14.0.2', '14.0.3']
+      # From 0.182 on, the shadows and the shading of the rocks change slightly.
+      # Compare with `tests/visual` before updating.
+      - dependency-name: 'three'
+        versions: ['>=0.182.0']
+      - dependency-name: '@types/three'
+        versions: ['>=0.182.0']
+      # Version 2.1 has other shapes for some icons
+      - dependency-name: '@phosphor-icons/react'
+        versions: ['>=2.1.0']
+      # Limited by eslint-config-next and its plugins
+      - dependency-name: 'eslint'
+        versions: ['>=10']
+      - dependency-name: '@eslint/js'
+        versions: ['>=10']
+      - dependency-name: 'eslint-plugin-unicorn'
+        versions: ['>=66']
+      - dependency-name: 'typescript'
+        versions: ['>=6.1']
     # Because this is an application, the package.json can stay strict, so no
     # need to bump the lock file only
     # versioning-strategy: 'increase-if-necessary'

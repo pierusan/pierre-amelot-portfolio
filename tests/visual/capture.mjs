@@ -188,9 +188,51 @@ class Session {
 
   readElements() {
     return this.page.evaluate((properties) => {
+      // This runs in the page, so it can't be declared outside
+      // eslint-disable-next-line unicorn/consistent-function-scoping
+      const isSet = (value) => value && value !== 'none';
       const read = (element, pseudo) => {
         const style = getComputedStyle(element, pseudo);
-        return Object.fromEntries(properties.map((p) => [p, style[p]]));
+        const styles = Object.fromEntries(properties.map((p) => [p, style[p]]));
+        // Tailwind 4 moves, turns, and scales with separate properties. Combine
+        // them to compare what is really applied. Browsers don't give the transform
+        // of hidden elements.
+        const parts = [style.translate, style.rotate, style.scale];
+        if (
+          element.getClientRects().length > 0 &&
+          parts.some((part) => isSet(part))
+        ) {
+          const [x, y = '0px'] = isSet(style.translate)
+            ? style.translate.split(' ')
+            : ['0px'];
+          const toPixels = (value, size) =>
+            value.endsWith('%')
+              ? (Number.parseFloat(value) / 100) * size
+              : Number.parseFloat(value);
+          const matrix = new DOMMatrix()
+            .translate(
+              toPixels(x, Number.parseFloat(style.width)),
+              toPixels(y, Number.parseFloat(style.height))
+            )
+            .multiply(
+              new DOMMatrix(
+                [
+                  isSet(style.rotate) && `rotate(${style.rotate})`,
+                  isSet(style.scale) &&
+                    `scale(${style.scale.split(' ').join(',')})`,
+                  isSet(style.transform) && style.transform,
+                ]
+                  .filter(Boolean)
+                  .join(' ')
+              )
+            );
+          const { a, b, c, d, e, f } = matrix;
+          const values = [a, b, c, d, e, f].map(
+            (n) => Math.round(n * 10_000) / 10_000 + 0
+          );
+          styles.transform = `matrix(${values.join(', ')})`;
+        }
+        return styles;
       };
       return [...document.querySelectorAll('body *')]
         .filter((element) => !element.closest('script, next-route-announcer'))
@@ -722,7 +764,10 @@ await Promise.all(
 );
 await browser.close();
 await writeFile(
-  path.join(outputFolder, `problems-${filter.replaceAll(/\W/g, '_')}.json`),
+  path.join(
+    outputFolder,
+    `problems-${filter.replaceAll(/\W/g, '_').slice(0, 100)}.json`
+  ),
   JSON.stringify(report, undefined, 2)
 );
 if (Object.keys(report).length > 0)

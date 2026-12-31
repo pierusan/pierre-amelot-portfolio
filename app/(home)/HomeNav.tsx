@@ -94,10 +94,10 @@ function RocksStackDesktopNav() {
         '[&:hover>div:first-child]:hidden [&>div:first-child]:pointer-events-auto',
         'pointer-events-none hover:pointer-events-auto',
         'transition-colors hover:bg-[hsl(var(--backdrop-hue),var(--backdrop-saturation),var(--backdrop-value-md))]',
-        '[&:hover_span]:opacity-100 [&_span]:opacity-0 [&_span]:transition-opacity',
+        '[&_span]:opacity-0 [&_span]:transition-opacity [&:hover_span]:opacity-100',
         // When the nav menu is revealed, move the rocks back out of the stack
         // and inside their nav link element
-        '[&:hover_svg]:[transform:translate(0)] [&_svg]:transition',
+        '[&_svg]:transition [&:hover_svg]:[transform:translate(0)]',
         // Lessons learned icon has a different treatment because it goes from a
         // big stack to a small one so the translation when hovered is different
         '[&:hover>li:last-of-type_svg:nth-child(1)]:[transform:translate(0,-3px)_scale(0.5)]',
@@ -110,7 +110,7 @@ function RocksStackDesktopNav() {
       )}
     >
       {/* Hover zone */}
-      <div className="absolute left-0 top-[55px] h-[134px] w-[98px] opacity-50" />
+      <div className="absolute top-[55px] left-0 h-[134px] w-[98px] opacity-50" />
       {/* Rocks -> project nav links */}
       {rockNavLinks.map(({ rockEllipse, navLinkId, translationYInStack }) => {
         const linkName = projects[navLinkId].linkName;

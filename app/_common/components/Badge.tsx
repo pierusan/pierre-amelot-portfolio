@@ -11,8 +11,8 @@ export function Badge({
   return (
     <div
       className={cn(
-        'rounded-sm  px-2xs py-3xs text-body-xs ',
-        'whitespace-nowrap tracking-wide',
+        'rounded-sm px-2xs py-3xs text-body-xs',
+        'tracking-wide whitespace-nowrap',
         variant === 'strong' && 'bg-surface text-main',
         variant === 'default' && 'bg-surface text-main-strong'
       )}

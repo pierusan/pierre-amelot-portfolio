@@ -2,11 +2,10 @@
 
 import SplitType from 'split-type';
 import { gsap, Power1 } from 'gsap';
-import resolveConfig from 'tailwindcss/resolveConfig';
 import { animationClasses, animationIds, navIds } from '@/constants';
 import tailwindConfig from '@configs/tailwind.config';
 
-const textColors = resolveConfig(tailwindConfig).theme.textColor;
+const textColors = tailwindConfig.theme.textColor;
 const textColorMain = textColors.main.DEFAULT;
 const textColorMainSubtle = textColors.main.subtle;
 

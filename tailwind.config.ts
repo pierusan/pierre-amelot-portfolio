@@ -1,14 +1,29 @@
 import type { Config } from 'tailwindcss';
-import defaultThemeColors from 'tailwindcss/colors';
 
+// The colors of Tailwind 3. The ones of Tailwind 4 are more vivid on screens that
+// can display them, and GSAP can't animate their format.
 const primitiveColors = {
   teal: {
-    ...defaultThemeColors.teal,
+    400: '#2dd4bf',
+    500: '#14b8a6',
+    700: '#0f766e',
+    900: '#134e4a',
     950: '#0D3533',
   },
   slate: {
-    ...defaultThemeColors.slate,
+    300: '#cbd5e1',
   },
+};
+
+// TODO: Switch to ch units?
+const widths = {
+  'paragraph-md': '45rem',
+  'paragraph-min': '37.5rem',
+  'aside-md': '22.5rem',
+  'aside-sm': '18.5rem',
+  screen: '100vw',
+  full: '100%',
+  fit: 'fit-content',
 };
 
 export default {
@@ -17,12 +32,6 @@ export default {
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './mdx-components.tsx',
   ],
-  future: {
-    // Only apply hover styles on devices that support it. Forces better usage
-    // of hover interactions on touch devices.
-    // https://github.com/tailwindlabs/tailwindcss/pull/8394
-    hoverOnlyWhenSupported: true,
-  },
   theme: {
     screens: {
       sm: '460px',
@@ -96,22 +105,9 @@ export default {
       '2xl': '5.5rem', // 88px
       '3xl': '7.5rem', // 120px
     },
-    // TODO: Switch to ch units?
-    width: {
-      'paragraph-md': '45rem',
-      'paragraph-min': '37.5rem',
-      'aside-md': '22.5rem',
-      'aside-sm': '18.5rem',
-      screen: '100vw',
-      full: '100%',
-      fit: 'fit-content',
-    },
-    maxWidth: ({ theme }) => ({
-      ...theme('width'),
-    }),
-    minWidth: ({ theme }) => ({
-      ...theme('width'),
-    }),
+    width: widths,
+    maxWidth: widths,
+    minWidth: widths,
     fontSize: {
       'heading-lg': [
         '3.125rem', // 50px
@@ -128,15 +124,6 @@ export default {
       'details-lg': ['1rem', { lineHeight: 'normal' }], // 16px
       'details-md': ['0.75rem', { lineHeight: 'normal' }], // 12px
     },
-    // From shadcn?
-    darkMode: ['class'],
-    container: {
-      center: true,
-      padding: '2rem',
-      screens: {
-        '2xl': '1400px',
-      },
-    },
     extend: {
       fontFamily: {
         mono: ['var(--font-space-mono)'],
@@ -148,23 +135,6 @@ export default {
       height: {
         'header-mobile': '4.5rem',
       },
-      // From shadcn?
-      keyframes: {
-        'accordion-down': {
-          from: { height: '0' },
-          to: { height: 'var(--radix-accordion-content-height)' },
-        },
-        'accordion-up': {
-          from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: '0' },
-        },
-      },
-      animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
-      },
     },
   },
-  // eslint-disable-next-line unicorn/prefer-module
-  plugins: [require('tailwindcss-animate')],
 } satisfies Config;

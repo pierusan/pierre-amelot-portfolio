@@ -14,6 +14,8 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    // TypeScript 6 doesn't include the installed types by default anymore
+    "types": ["mdx", "node", "umami"],
     "plugins": [
       {
         "name": "next"

@@ -14,10 +14,10 @@ export function FixedBackdrop({
   return (
     <div
       id={id}
-      className={cn('fixed left-0 top-0 h-screen w-screen', className)}
+      className={cn('fixed top-0 left-0 h-screen w-screen', className)}
     >
       <div
-        className={cn('absolute inset-0 ', {
+        className={cn('absolute inset-0', {
           'bg-[hsl(var(--backdrop-hue),var(--backdrop-saturation),var(--backdrop-value-xs))]':
             variant === 'main',
           'bg-[hsl(var(--backdrop-hue),var(--backdrop-saturation),var(--backdrop-value-sm))]':

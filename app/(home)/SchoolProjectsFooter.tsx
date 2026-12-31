@@ -5,7 +5,7 @@ export function SchoolProjectsFooter({ className }: { className?: string }) {
   return (
     <footer
       className={cn(
-        'absolute bottom-0 right-0 p-md text-right text-main-subtle',
+        'absolute right-0 bottom-0 p-md text-right text-main-subtle',
         className
       )}
     >

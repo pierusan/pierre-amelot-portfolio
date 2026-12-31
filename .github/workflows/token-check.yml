@@ -1,0 +1,57 @@
+name: Token Check
+
+# Read-only check that the deployment secrets still work. Never prints a secret,
+# and doesn't deploy, push, or publish anything.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/jolly-babbage-shbgmq
+    paths:
+      - .github/workflows/token-check.yml
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check Tokens
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vercel token
+        if: always()
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ secrets.VERCEL_ORG_ID }}
+          PROJECT: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          [ -n "$TOKEN" ] && [ -n "$ORG" ] && [ -n "$PROJECT" ] || { echo "A Vercel secret is not set"; exit 1; }
+          curl -s -H "Authorization: Bearer $TOKEN" https://api.vercel.com/v5/user/tokens/current \
+            | jq '{expiresAt: (if .token.expiresAt then (.token.expiresAt/1000|todate) else null end), error: .error.code}'
+          code=$(curl -s -o project.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
+            "https://api.vercel.com/v9/projects/$PROJECT?teamId=$ORG")
+          echo "Read project: HTTP $code"
+          jq '{name, error: .error.code}' project.json
+          [ "$code" = 200 ]
+      - name: Release token
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GH_RELEASE_CREATION_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "Secret is not set"; exit 1; }
+          code=$(curl -s -D headers.txt -o body.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=1")
+          echo "Read releases: HTTP $code"
+          grep -i '^github-authentication-token-expiration' headers.txt || echo "No expiry reported"
+          [ "$code" = 200 ]
+      - name: Deploy key
+        if: always()
+        env:
+          KEY: ${{ secrets.TAG_PUSH_DEPLOY_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "Secret is not set"; exit 1; }
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          mkdir -p ~/.ssh
+          curl -s https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > ~/.ssh/known_hosts
+          GIT_SSH_COMMAND='ssh -i key -o IdentitiesOnly=yes' \
+            git ls-remote "git@github.com:$GITHUB_REPOSITORY.git" refs/heads/main
+          rm -f key

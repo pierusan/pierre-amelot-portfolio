@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { type ComponentProps } from 'react';
+import optimizedImages from './optimizedImages.json';
 import remoteMedia from './remoteMedia.json';
 
 export const remoteImages = remoteMedia.images;
@@ -153,7 +154,17 @@ const remoteImageAltTexts = {
   logo_vite: 'Logo - Vite',
 } satisfies Partial<Record<AnyRemoteImageName, string>>;
 
-export type RemoteImageName = keyof typeof remoteImageAltTexts;
+// Only images which were resized with `npm run images` can be used
+export type RemoteImageName = keyof typeof remoteImageAltTexts &
+  keyof typeof optimizedImages;
+
+// The format that imageLoader.ts expects
+function getSource(name: RemoteImageName) {
+  const image = optimizedImages[name];
+  return 'fullWidth' in image
+    ? `/images/${image.folder}?full=${image.fullWidth}`
+    : `/images/${image.folder}/animated.webp`;
+}
 
 export function RemoteImage({
   name,
@@ -167,15 +178,15 @@ export function RemoteImage({
   sizes: NonNullable<NextImageProps['sizes']>;
 } & Omit<
   NextImageProps,
-  'src' | 'alt' | 'width' | 'height' | 'blurDataUrl' | 'sizes'
+  'src' | 'alt' | 'width' | 'height' | 'blurDataUrl' | 'sizes' | 'quality'
 >) {
-  const { width, height, blurDataURL, src } = remoteImages[name];
+  const { width, height, blurDataURL } = remoteImages[name];
   const alt = remoteImageAltTexts[name];
   const sizeProperties = fill ? { fill: true } : { width, height };
 
   return (
     <Image
-      src={decodeURIComponent(src)}
+      src={getSource(name)}
       alt={alt}
       {...sizeProperties}
       placeholder={placeholder}

@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import createMDX from '@next/mdx';
+import { screenImageWidths, smallImageWidths } from './imageWidths.mjs';
 
 const withMDX = createMDX({
   extension: /\.mdx?$/,
@@ -32,32 +33,42 @@ const nextConfig = {
   reactStrictMode: true,
   // https://docs.pmnd.rs/react-three-fiber/getting-started/installation#next.js-13.1-or-latest-version
   transpilePackages: ['three'],
+  // Images are resized once by scripts/optimizeImages.mjs and served as plain
+  // files, instead of being optimized by Vercel on demand (which is what
+  // `next/image` does by default).
+  //
+  // Don't go back to the default. On December 31, 2026 it broke most images of the
+  // live website on phones and Retina screens. What happened:
+  // - Vercel's free plan allows 5,000 transformations and 100,000 "cache writes"
+  //   (blocks of stored data) a month, shared by all the projects of the account
+  // - the storage bucket sends `cache-control: max-age=3600`, so Vercel threw the
+  //   results away after an hour and did it all again for the next visitor. A
+  //   hundred images that never change were enough to reach 80,000 cache writes
+  // - comparing the live website with an upgrade (tests/visual) then loaded every
+  //   image dozens of times in an afternoon: 103,000 cache writes and 5,100
+  //   transformations
+  // - above the allowance, Vercel answers "402 Payment Required" for every size
+  //   that isn't in its cache, and the image is broken
+  // A longer cache (`minimumCacheTTL`) only makes this slower to happen.
   images: {
-    // Next.js only allows 75 by default, and silently lowers higher values
-    qualities: [75, 100],
-    // Defaults of Next.js 14. 16 was removed since then
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Keep optimized images for a year, the longest that Vercel can cache
-    // something. Every image is resized to several widths, and Vercel counts each
-    // one as an "image optimization", with a monthly allowance. It does it again
-    // once the cache expires. That's after an hour without this setting, because
-    // the storage bucket sends `cache-control: max-age=3600`, so a hundred images
-    // that never change added up to thousands of optimizations.
-    //
-    // The drawback: replacing a file in the bucket doesn't update the website. To
-    // change an image, either
-    // - upload it with another name, and use that name in the code (safest)
-    // - or keep the name and run `npx vercel cache invalidate --srcimg <image URL>`
-    minimumCacheTTL: 60 * 60 * 24 * 365,
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'storage.googleapis.com',
-        port: '',
-        pathname: '/pierre-portfolio-assets/pierre-portfolio-v2/**',
-      },
-    ],
+    loader: 'custom',
+    loaderFile: './imageLoader.ts',
+    imageSizes: smallImageWidths,
+    deviceSizes: screenImageWidths,
   },
+  // The names of these files change with their content, so browsers can keep them
+  // forever
+  headers: () => [
+    {
+      source: '/images/:path*',
+      headers: [
+        {
+          key: 'Cache-Control',
+          value: 'public, max-age=31536000, immutable',
+        },
+      ],
+    },
+  ],
   typedRoutes: true,
   turbopack: {
     rules: {

@@ -52,16 +52,39 @@ screenshots, animations, and styles of the elements. See
 
 ## Images
 
-I host images on a public Google Cloud bucket rather than keeping them locally.
-This lets me recreate/deploy the project on another machine or in CI without the
-hassle of Git LFS or custom download scripts. Next doesn't generate blurred
-image placeholders for remote images so I wrote
+The original images are on a public Google Cloud bucket. Next doesn't generate
+blurred image placeholders for remote images so I wrote
 [a script](https://github.com/pierusan/remote-images-for-next) with the
 [Plaiceholder](https://plaiceholder.co/docs) library to generate them for all
-the images in my bucket.
+the images in my bucket. It gives `remoteMedia.json`.
 
-Vercel keeps the optimized images for a year. To replace an image, upload it
-with another name. `next.config.mjs` explains why, and what else can be done.
+The website doesn't show these originals, which are heavy. It serves the resized
+copies in `public/images`, which are committed to this repository. To add or
+replace an image:
+
+1. Upload it to the bucket, and update `remoteMedia.json`
+2. Run `npm run images -- <image name>`
+3. Commit `public/images` and `optimizedImages.json`
+
+Everything has to stay under 100 MB, the most that a free Vercel account can
+upload for a deployment. It's 85 MB now.
+
+### Why not let Vercel optimize them?
+
+That's how it worked until December 31, 2026, when most images of the live
+website broke on phones and Retina screens:
+
+- Vercel's free plan allows 5,000 transformations and 100,000 cache writes a
+  month, for all the projects of the account together
+- The bucket asks to only keep images for an hour, so Vercel kept resizing the
+  same hundred images. This alone reached 80,000 cache writes
+- While upgrading the website, Claude compared it with the live one with
+  automated screenshots. They loaded every image dozens of times, and animated
+  GIFs in full, which brought it to 103,000 cache writes
+- Above the allowance, Vercel refuses to make new sizes ("402 Payment Required")
+
+Plain files don't count towards this allowance. The visual tests also load each
+image of a website only once now.
 
 ## CI
 
@@ -148,7 +171,8 @@ move them to `app/_common/components` directory.
 - Individual preview links are really nice
 - Natural choice for Next.js to host server and work with React server
   components (with serverless functions on the edge)
-- Nice that image optimization runs on the edge with nice caching
+- Nice that image optimization runs on the edge with nice caching (not used
+  anymore, see [Images](#images))
 
 ### What I don't love
 

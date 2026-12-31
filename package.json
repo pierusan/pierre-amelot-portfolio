@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "images": "node scripts/optimizeImages.mjs",
     "format:check": "prettier --check .",
     "pull": "vercel pull",
     "pull:ci:preview": "vercel pull --yes --environment=preview",

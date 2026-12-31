@@ -6,7 +6,7 @@
 // node tests/visual/capture.mjs <base url> <output folder> [scenario filter]
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as playwright from 'playwright';
 import sharp from 'sharp';
@@ -162,27 +162,23 @@ class Session {
     }
   }
 
-  // GIFs are frozen in the screenshots, so check that they really are animated
+  // Animated images are frozen in the screenshots, so check that the files really
+  // have several frames
   async checkAnimatedImages() {
-    const types = await this.page.evaluate(() =>
-      Promise.all(
-        [...document.images]
-          .filter((image) => /\.gif(&|$)/.test(image.currentSrc))
-          .map(async (image) => {
-            const response = await fetch(image.currentSrc, {
-              headers: { 'x-check-animated': '1' },
-            });
-            const { searchParams, href } = new URL(image.currentSrc);
-            return {
-              src: searchParams.get('url') ?? href,
-              type: response.headers.get('content-type'),
-            };
-          })
-      )
+    const sources = await this.page.evaluate(() =>
+      [...document.images].map((image) => image.currentSrc)
+    );
+    const images = await Promise.all(
+      sources
+        .filter((source) => animatedImage.test(source))
+        .map(async (source) => {
+          const { pages } = await sharp(await getImage(source)).metadata();
+          return { src: originalUrl(source), animated: pages > 1 };
+        })
     );
     await writeFile(
       path.join(outputFolder, `${this.name}--animated-images.json`),
-      JSON.stringify(types, undefined, 1)
+      JSON.stringify(images, undefined, 1)
     );
   }
 
@@ -267,58 +263,66 @@ class Session {
   }
 }
 
-// Animated GIFs are never on the same frame, so only show the first one. It's
-// read from the original file: Next.js serves GIFs as they are, and Vercel's bot
-// protection rejects requests to the site which don't come from the browser.
-const firstFrames = new Map();
-async function readFirstFrame(source) {
-  const response = await fetch(source);
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${source}`);
-  return sharp(Buffer.from(await response.arrayBuffer()))
-    .png()
-    .toBuffer();
+// Every image is only requested once from a website, and then comes from
+// IMAGES=<folder>, even in the next runs.
+//
+// This matters: on December 31, 2026, these screenshots loaded all the images of
+// the live website dozens of times (and its animated GIFs in full), which used up
+// the image allowance of Vercel. Most images of the live website were then broken
+// on phones and Retina screens. See `images` in next.config.mjs.
+const isLocal = ['localhost', '127.0.0.1'].includes(new URL(baseUrl).hostname);
+const imageFolder = process.env.IMAGES;
+if (!isLocal && !imageFolder) {
+  throw new Error(
+    'Set IMAGES=<folder> to only load the images of a website once'
+  );
 }
-async function freezeGif(route, session) {
-  const request = route.request();
-  if (request.headers()['x-check-animated']) return route.continue();
-  const { href, searchParams } = new URL(request.url());
-  const source = searchParams.get('url') ?? href;
-  if (!firstFrames.has(source)) firstFrames.set(source, readFirstFrame(source));
+const imageUrl = /\/_next\/image\?|\/images\//;
+const animatedImage = /\.gif(&|$)|\/animated\.webp$/;
+// GIFs are read from the storage bucket, since Next.js doesn't change them
+const originalUrl = (url) => new URL(url).searchParams.get('url') ?? url;
+const pendingImages = new Map();
+async function loadImage(url) {
+  const { search, pathname } = new URL(url);
+  const file =
+    imageFolder &&
+    path.join(
+      imageFolder,
+      createHash('sha1')
+        .update(search || pathname)
+        .digest('hex')
+    );
+  if (file && existsSync(file)) return readFile(file);
+  const source = animatedImage.test(url) ? originalUrl(url) : url;
+  const response = await fetch(source, {
+    headers: { accept: 'image/webp,image/*' },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${source}`);
+  const body = Buffer.from(await response.arrayBuffer());
+  if (file) {
+    await mkdir(imageFolder, { recursive: true });
+    await writeFile(file, body);
+  }
+  return body;
+}
+function getImage(url) {
+  if (!pendingImages.has(url)) pendingImages.set(url, loadImage(url));
+  return pendingImages.get(url);
+}
+async function serveImage(route, session) {
+  const url = route.request().url();
   try {
-    const body = await firstFrames.get(source);
-    await route.fulfill({ contentType: 'image/png', body });
+    const image = await getImage(url);
+    // Which frame of an animation ends up in a screenshot is random, so only
+    // show the first one
+    const body = animatedImage.test(url)
+      ? await sharp(image).png().toBuffer()
+      : image;
+    await route.fulfill({ contentType: 'image/*', body });
   } catch (error) {
-    session.problems.push(`HTTP failure: ${error.message}`);
+    session.problems.push(`${error.message}`);
     await route.abort();
   }
-}
-
-// Vercel and `next start` don't compress images in the exact same way. To compare
-// a local build with a deployment, save the images of the deployment with
-// SAVE_IMAGES=<folder> and use them for the local build with
-// REUSE_IMAGES=<same folder>
-const imageFile = (folder, url) =>
-  path.join(
-    folder,
-    createHash('sha1').update(new URL(url).search).digest('hex')
-  );
-async function saveImage(response) {
-  if (!response.url().includes('/_next/image') || !response.ok()) return;
-  await mkdir(process.env.SAVE_IMAGES, { recursive: true });
-  const file = imageFile(process.env.SAVE_IMAGES, response.url());
-  if (existsSync(file)) return;
-  try {
-    await writeFile(file, await response.body());
-  } catch {
-    // The page was closed in the meantime
-  }
-}
-async function reuseImage(route, session) {
-  const file = imageFile(process.env.REUSE_IMAGES, route.request().url());
-  if (existsSync(file))
-    return route.fulfill({ path: file, contentType: 'image/*' });
-  session.problems.push(`Image not in the reference: ${route.request().url()}`);
-  return route.continue();
 }
 
 // Load all the images up front and stop the videos, so that network speed doesn't
@@ -348,13 +352,7 @@ async function openPage(browser, viewportName, pathname, name) {
   );
   const page = await context.newPage();
   const session = new Session(page, name);
-  if (process.env.SAVE_IMAGES) page.on('response', saveImage);
-  if (process.env.REUSE_IMAGES) {
-    await context.route(/\/_next\/image/, (route) =>
-      reuseImage(route, session)
-    );
-  }
-  await context.route(/\.gif(&|$)/, (route) => freezeGif(route, session));
+  await context.route(imageUrl, (route) => serveImage(route, session));
   page.on('pageerror', (error) =>
     session.problems.push(`page error: ${error.message.slice(0, 300)}`)
   );

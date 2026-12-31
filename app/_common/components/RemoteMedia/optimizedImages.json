@@ -1,0 +1,438 @@
+{
+  "fg_surr_1_cover_image": {
+    "folder": "fg_surr_1_cover_image-667ab13f",
+    "fullWidth": 3456
+  },
+  "fg_surr_10_contextual_inquiry_insights": {
+    "folder": "fg_surr_10_contextual_inquiry_insights-73678d16",
+    "fullWidth": 3456
+  },
+  "fg_surr_11_data_collection_go_pro": {
+    "folder": "fg_surr_11_data_collection_go_pro-aeafe445",
+    "animated": true
+  },
+  "fg_surr_12_prototypes": {
+    "folder": "fg_surr_12_prototypes-3e3057ad",
+    "animated": true
+  },
+  "fg_surr_13_think_aloud_with_call_outs": {
+    "folder": "fg_surr_13_think_aloud_with_call_outs-219f6000",
+    "fullWidth": 960
+  },
+  "fg_surr_14_survey_responses": {
+    "folder": "fg_surr_14_survey_responses-ad2b2a96",
+    "fullWidth": 1600
+  },
+  "fg_surr_17_coding": {
+    "folder": "fg_surr_17_coding-76db1b9b",
+    "fullWidth": 1600
+  },
+  "fg_surr_18_display_parameters": {
+    "folder": "fg_surr_18_display_parameters-ffe86aef",
+    "fullWidth": 960
+  },
+  "fg_surr_19_session_setup": {
+    "folder": "fg_surr_19_session_setup-2be90cf6",
+    "fullWidth": 3456
+  },
+  "fg_surr_2_system_diagram": {
+    "folder": "fg_surr_2_system_diagram-4ada5bac",
+    "fullWidth": 3456
+  },
+  "fg_surr_20_user_test_stats": {
+    "folder": "fg_surr_20_user_test_stats-a8959681",
+    "fullWidth": 3456
+  },
+  "fg_surr_21_sensor_placement_iterations": {
+    "folder": "fg_surr_21_sensor_placement_iterations-ab582104",
+    "fullWidth": 1730
+  },
+  "fg_surr_22_ui_diagram": {
+    "folder": "fg_surr_22_ui_diagram-5fb2eca4",
+    "fullWidth": 1730
+  },
+  "fg_surr_23_safety_overlays": {
+    "folder": "fg_surr_23_safety_overlays-4c9941c1",
+    "animated": true
+  },
+  "fg_surr_24_analytics_methods": {
+    "folder": "fg_surr_24_analytics_methods-1a82f921",
+    "fullWidth": 3438
+  },
+  "fg_surr_25_display_glare_feedback": {
+    "folder": "fg_surr_25_display_glare_feedback-19dcefb3",
+    "fullWidth": 3438
+  },
+  "fg_surr_26_blurred_roadmap": {
+    "folder": "fg_surr_26_blurred_roadmap-3244bcb0",
+    "fullWidth": 3238
+  },
+  "fg_surr_3_usertest_sprinter": {
+    "folder": "fg_surr_3_usertest_sprinter-ff453694",
+    "fullWidth": 3360
+  },
+  "fg_surr_4_camera_views": {
+    "folder": "fg_surr_4_camera_views-f8bd9d3a",
+    "fullWidth": 3840
+  },
+  "fg_surr_6_blobs": {
+    "folder": "fg_surr_6_blobs-ed316176",
+    "animated": true
+  },
+  "fg_surr_7_double_diamond": {
+    "folder": "fg_surr_7_double_diamond-93ca9194",
+    "fullWidth": 3456
+  },
+  "fg_surr_8_ouster_research_photos": {
+    "folder": "fg_surr_8_ouster_research_photos-9ee3ae86",
+    "fullWidth": 3000
+  },
+  "fg_surr_home_1_camera_views": {
+    "folder": "fg_surr_home_1_camera_views-f8bd9d3a",
+    "fullWidth": 3840
+  },
+  "fg_surr_home_2_prototypes": {
+    "folder": "fg_surr_home_2_prototypes-19e0f37c",
+    "fullWidth": 3840
+  },
+  "fg_surr_home_3_think_aloud": {
+    "folder": "fg_surr_home_3_think_aloud-f2535086",
+    "fullWidth": 1600
+  },
+  "fg_surr_home_4_embedded_code": {
+    "folder": "fg_surr_home_4_embedded_code-c5638410",
+    "fullWidth": 3456
+  },
+  "hypnovr_1_vr_previews": {
+    "folder": "hypnovr_1_vr_previews-16de8569",
+    "animated": true
+  },
+  "hypnovr_10_high_fidelity_screens": {
+    "folder": "hypnovr_10_high_fidelity_screens-20e6e87e",
+    "fullWidth": 770
+  },
+  "hypnovr_11_unity_screenshot": {
+    "folder": "hypnovr_11_unity_screenshot-9f7d3181",
+    "fullWidth": 1920
+  },
+  "hypnovr_2_params_selection": {
+    "folder": "hypnovr_2_params_selection-f68381f0",
+    "animated": true
+  },
+  "hypnovr_3_launch_session": {
+    "folder": "hypnovr_3_launch_session-55c40933",
+    "animated": true
+  },
+  "hypnovr_4_2_my_responsibility": {
+    "folder": "hypnovr_4_2_my_responsibility-b87b714e",
+    "fullWidth": 1543
+  },
+  "hypnovr_4_monitor": {
+    "folder": "hypnovr_4_monitor-7bd588b8",
+    "animated": true
+  },
+  "hypnovr_5_sequence_flow_diagram": {
+    "folder": "hypnovr_5_sequence_flow_diagram-d9a2fcd0",
+    "fullWidth": 3456
+  },
+  "hypnovr_6_sketches": {
+    "folder": "hypnovr_6_sketches-038572a2",
+    "fullWidth": 3840
+  },
+  "hypnovr_7_wireframes": {
+    "folder": "hypnovr_7_wireframes-f5ccfe7e",
+    "fullWidth": 770
+  },
+  "hypnovr_8_design_crit": {
+    "folder": "hypnovr_8_design_crit-bdb31dec",
+    "fullWidth": 768
+  },
+  "hypnovr_home_1_app_selection": {
+    "folder": "hypnovr_home_1_app_selection-4e6d21df",
+    "fullWidth": 3000
+  },
+  "hypnovr_home_2_login": {
+    "folder": "hypnovr_home_2_login-ad8117bc",
+    "fullWidth": 3070
+  },
+  "hypnovr_home_3_sketches": {
+    "folder": "hypnovr_home_3_sketches-6d2511e1",
+    "fullWidth": 3840
+  },
+  "hypnovr_home_4_wireframes": {
+    "folder": "hypnovr_home_4_wireframes-c0dfae9c",
+    "fullWidth": 3840
+  },
+  "logo_chakra_ui": {
+    "folder": "logo_chakra_ui-c6b72107",
+    "fullWidth": 515
+  },
+  "logo_cmu": {
+    "folder": "logo_cmu-435eaf7e",
+    "fullWidth": 156
+  },
+  "logo_columbia": {
+    "folder": "logo_columbia-eef6bb4e",
+    "fullWidth": 156
+  },
+  "logo_docker": {
+    "folder": "logo_docker-92598724",
+    "fullWidth": 360
+  },
+  "logo_flask": {
+    "folder": "logo_flask-c992d9dd",
+    "fullWidth": 360
+  },
+  "logo_gitlab": {
+    "folder": "logo_gitlab-c618b3ca",
+    "fullWidth": 2048
+  },
+  "logo_nrec": {
+    "folder": "logo_nrec-922959f9",
+    "fullWidth": 156
+  },
+  "logo_ouster": {
+    "folder": "logo_ouster-e2ed8cc5",
+    "fullWidth": 156
+  },
+  "logo_polytechnique": {
+    "folder": "logo_polytechnique-0c919beb",
+    "fullWidth": 156
+  },
+  "logo_postgres": {
+    "folder": "logo_postgres-7e0ab639",
+    "fullWidth": 740
+  },
+  "logo_python": {
+    "folder": "logo_python-271aa22e",
+    "fullWidth": 360
+  },
+  "logo_storybook": {
+    "folder": "logo_storybook-634ecac8",
+    "fullWidth": 412
+  },
+  "logo_vite": {
+    "folder": "logo_vite-380ef8d3",
+    "fullWidth": 1039
+  },
+  "nrec_ar_1_army_deminer": {
+    "folder": "nrec_ar_1_army_deminer-0001a88a",
+    "fullWidth": 1024
+  },
+  "nrec_ar_3_system_diagram": {
+    "folder": "nrec_ar_3_system_diagram-c5b8cf69",
+    "fullWidth": 3438
+  },
+  "nrec_ar_4_hw_experiments": {
+    "folder": "nrec_ar_4_hw_experiments-a4c2f209",
+    "animated": true
+  },
+  "nrec_ar_5_prototypes": {
+    "folder": "nrec_ar_5_prototypes-a2b23e54",
+    "fullWidth": 960
+  },
+  "nrec_ar_6_user_test": {
+    "folder": "nrec_ar_6_user_test-11431f4e",
+    "fullWidth": 960
+  },
+  "nrec_ar_7_markers": {
+    "folder": "nrec_ar_7_markers-2a36aa8c",
+    "fullWidth": 3438
+  },
+  "nrec_ar_home_1_levi_outside": {
+    "folder": "nrec_ar_home_1_levi_outside-9cdd42ed",
+    "fullWidth": 3840
+  },
+  "nrec_ar_home_2_user_tests_mosaic": {
+    "folder": "nrec_ar_home_2_user_tests_mosaic-4ee2c06e",
+    "fullWidth": 3840
+  },
+  "nrec_ar_home_3_markers_experiments_mosaic": {
+    "folder": "nrec_ar_home_3_markers_experiments_mosaic-d3c0a569",
+    "fullWidth": 3840
+  },
+  "nrec_ar_home_4_prototypes_mosaic": {
+    "folder": "nrec_ar_home_4_prototypes_mosaic-2daead56",
+    "fullWidth": 3840
+  },
+  "oust_da_1_fleetguide_calibration": {
+    "folder": "oust_da_1_fleetguide_calibration-577aae78",
+    "fullWidth": 1635
+  },
+  "oust_da_10_calibrated_reflectivity": {
+    "folder": "oust_da_10_calibrated_reflectivity-8221c447",
+    "fullWidth": 4905
+  },
+  "oust_da_11_noise_suppression": {
+    "folder": "oust_da_11_noise_suppression-390f8405",
+    "fullWidth": 3270
+  },
+  "oust_da_12_returns": {
+    "folder": "oust_da_12_returns-de6ce685",
+    "fullWidth": 3270
+  },
+  "oust_da_13_2D_image_aspect_ratio": {
+    "folder": "oust_da_13_2D_image_aspect_ratio-261ba5a0",
+    "fullWidth": 3270
+  },
+  "oust_da_14_shortcuts": {
+    "folder": "oust_da_14_shortcuts-3c3685ce",
+    "fullWidth": 3270
+  },
+  "oust_da_15_public_link": {
+    "folder": "oust_da_15_public_link-e718b062",
+    "fullWidth": 3270
+  },
+  "oust_da_4_upload_ux": {
+    "folder": "oust_da_4_upload_ux-04b0b0e3",
+    "fullWidth": 3270
+  },
+  "oust_da_7_download": {
+    "folder": "oust_da_7_download-c2e4211a",
+    "fullWidth": 1635
+  },
+  "oust_da_8_range_rings": {
+    "folder": "oust_da_8_range_rings-d8484ebe",
+    "fullWidth": 3270
+  },
+  "oust_da_9_camera_type": {
+    "folder": "oust_da_9_camera_type-561bb064",
+    "fullWidth": 3270
+  },
+  "oust_da_home_1_near_ir_viz_only": {
+    "folder": "oust_da_home_1_near_ir_viz_only-54471890",
+    "fullWidth": 3200
+  },
+  "oust_da_home_2_magma_range_viz": {
+    "folder": "oust_da_home_2_magma_range_viz-cd7bb2f3",
+    "fullWidth": 3200
+  },
+  "oust_da_home_3_shortcuts": {
+    "folder": "oust_da_home_3_shortcuts-71de7841",
+    "fullWidth": 3200
+  },
+  "oust_da_home_4_landing_page": {
+    "folder": "oust_da_home_4_landing_page-c9964a38",
+    "fullWidth": 3200
+  },
+  "oust_studio_1_high_res_data": {
+    "folder": "oust_studio_1_high_res_data-06e885ef",
+    "fullWidth": 1715
+  },
+  "oust_studio_10_libs_and_apps": {
+    "folder": "oust_studio_10_libs_and_apps-b95a3620",
+    "fullWidth": 2620
+  },
+  "oust_studio_11_inspirations": {
+    "folder": "oust_studio_11_inspirations-9e6b7bdf",
+    "fullWidth": 1728
+  },
+  "oust_studio_12_interesting_interactions": {
+    "folder": "oust_studio_12_interesting_interactions-f7546711",
+    "fullWidth": 1635
+  },
+  "oust_studio_13_initial_sketches": {
+    "folder": "oust_studio_13_initial_sketches-33fcd36c",
+    "fullWidth": 1635
+  },
+  "oust_studio_15_primary_tokens": {
+    "folder": "oust_studio_15_primary_tokens-218159d7",
+    "fullWidth": 1663
+  },
+  "oust_studio_16_semantic_design_tokens": {
+    "folder": "oust_studio_16_semantic_design_tokens-2b355ace",
+    "fullWidth": 2271
+  },
+  "oust_studio_17_components_design_system": {
+    "folder": "oust_studio_17_components_design_system-a20b107f",
+    "fullWidth": 1635
+  },
+  "oust_studio_18_components_light_and_dark": {
+    "folder": "oust_studio_18_components_light_and_dark-468dfc80",
+    "fullWidth": 1635
+  },
+  "oust_studio_2_redesign_home": {
+    "folder": "oust_studio_2_redesign_home-f7b29e2f",
+    "fullWidth": 2688
+  },
+  "oust_studio_20_figma_prototype_behind_scenes": {
+    "folder": "oust_studio_20_figma_prototype_behind_scenes-f8652d84",
+    "fullWidth": 1593
+  },
+  "oust_studio_21_novel_interactions_config": {
+    "folder": "oust_studio_21_novel_interactions_config-cea1af30",
+    "fullWidth": 1589
+  },
+  "oust_studio_22_novel_interactions_viz": {
+    "folder": "oust_studio_22_novel_interactions_viz-0127b82b",
+    "fullWidth": 1635
+  },
+  "oust_studio_23_storybook_design_system": {
+    "folder": "oust_studio_23_storybook_design_system-7f815d25",
+    "fullWidth": 1635
+  },
+  "oust_studio_24_storybook_webviz": {
+    "folder": "oust_studio_24_storybook_webviz-b41af563",
+    "fullWidth": 1635
+  },
+  "oust_studio_25_interaction_test": {
+    "folder": "oust_studio_25_interaction_test-0a0edf9c",
+    "fullWidth": 1325
+  },
+  "oust_studio_26_storybook_theme_switch_addon": {
+    "folder": "oust_studio_26_storybook_theme_switch_addon-2b72c609",
+    "fullWidth": 1635
+  },
+  "oust_studio_3_old_ui": {
+    "folder": "oust_studio_3_old_ui-65c209aa",
+    "fullWidth": 3456
+  },
+  "oust_studio_4_components_design_system": {
+    "folder": "oust_studio_4_components_design_system-41b03ce5",
+    "fullWidth": 4905
+  },
+  "oust_studio_5_interviews": {
+    "folder": "oust_studio_5_interviews-1bc935c5",
+    "fullWidth": 1384
+  },
+  "oust_studio_6_touchpoints_sales_process": {
+    "folder": "oust_studio_6_touchpoints_sales_process-a9a55dc0",
+    "fullWidth": 1680
+  },
+  "oust_studio_7_tasks": {
+    "folder": "oust_studio_7_tasks-901377fa",
+    "fullWidth": 1680
+  },
+  "oust_studio_8_features_for_eval": {
+    "folder": "oust_studio_8_features_for_eval-3adff639",
+    "fullWidth": 1418
+  },
+  "oust_studio_9_usability_issues": {
+    "folder": "oust_studio_9_usability_issues-e4b1a041",
+    "fullWidth": 1639
+  },
+  "oust_studio_home_1_viz_homepage": {
+    "folder": "oust_studio_home_1_viz_homepage-045c1d7a",
+    "fullWidth": 3200
+  },
+  "oust_studio_home_2_sensor_homepage": {
+    "folder": "oust_studio_home_2_sensor_homepage-2e7d68f7",
+    "fullWidth": 3200
+  },
+  "oust_studio_home_3_low_fi_viz_recording_menu": {
+    "folder": "oust_studio_home_3_low_fi_viz_recording_menu-225f7efc",
+    "fullWidth": 3200
+  },
+  "oust_studio_home_4_design_system_button": {
+    "folder": "oust_studio_home_4_design_system_button-666883e4",
+    "fullWidth": 3200
+  },
+  "profile_pic_hiking": {
+    "folder": "profile_pic_hiking-4b1effb0",
+    "fullWidth": 892
+  },
+  "profile_pic_red_bg": {
+    "folder": "profile_pic_red_bg-cc52838f",
+    "fullWidth": 892
+  }
+}

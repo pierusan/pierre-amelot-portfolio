@@ -25,13 +25,21 @@ jobs:
           PROJECT: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           [ -n "$TOKEN" ] && [ -n "$ORG" ] && [ -n "$PROJECT" ] || { echo "A Vercel secret is not set"; exit 1; }
-          curl -s -H "Authorization: Bearer $TOKEN" https://api.vercel.com/v5/user/tokens/current \
-            | jq '{expiresAt: (if .token.expiresAt then (.token.expiresAt/1000|todate) else null end), error: .error.code}'
+          # Tokens which are limited to a team or project don't need the team
           code=$(curl -s -o project.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
-            "https://api.vercel.com/v9/projects/$PROJECT?teamId=$ORG")
+            "https://api.vercel.com/v9/projects/$PROJECT")
           echo "Read project: HTTP $code"
           jq '{name, error: .error.code}' project.json
-          [ "$code" = 200 ]
+          curl -s -H "Authorization: Bearer $TOKEN" "https://api.vercel.com/v9/projects?limit=100" \
+            | jq --arg id "$PROJECT" '{projects: [.projects[]?.name], includesOurs: any(.projects[]?; .id == $id), error: .error.code}'
+          [[ "$ORG" == team_* ]] && echo "VERCEL_ORG_ID is a team" || echo "VERCEL_ORG_ID is not a team"
+          # Doesn't print the ids
+          if [ "$(jq -r .accountId project.json)" = "$ORG" ]; then
+            echo "VERCEL_ORG_ID is the owner of the project"
+          else
+            echo "VERCEL_ORG_ID is not the owner of the project"
+            exit 1
+          fi
       - name: Release token
         if: always()
         env:

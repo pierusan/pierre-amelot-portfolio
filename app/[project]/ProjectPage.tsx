@@ -9,7 +9,7 @@ import { cn } from '@/cn';
 import { Icon } from '@/components/Icon';
 
 export function generateStaticParams() {
-  return Object.keys(projectWriteUps);
+  return Object.keys(projectWriteUps).map((project) => ({ project }));
 }
 type WrittenProject = keyof typeof projectWriteUps;
 

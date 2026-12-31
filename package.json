@@ -2,6 +2,9 @@
   "name": "pierre-amelot-portfolio",
   "version": "2023.12.19",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "dev:reset-cache": "rm -rf .next && next dev",
@@ -14,8 +17,8 @@
     "pull:ci:prod": "vercel pull --yes --environment=production",
     "build:ci:preview": "vercel build",
     "build:ci:prod": "vercel build --prod",
-    "deploy:ci:preview": "vercel --prebuilt",
-    "deploy:ci:prod": "vercel --prebuilt --prod"
+    "deploy:ci:preview": "vercel deploy --prebuilt --yes",
+    "deploy:ci:prod": "vercel deploy --prebuilt --prod --yes"
   },
   "dependencies": {
     "@floating-ui/react": "^0.26.4",
@@ -74,5 +77,8 @@
   },
   "browserslist": [
     "defaults"
-  ]
+  ],
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
 }

@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import './globals.css';
 import type { Metadata } from 'next';
-import { Space_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import Script from 'next/script';
 import { type ReactNode } from 'react';
 import { AsciiArtLog } from './AsciiArtLog';
@@ -13,13 +13,22 @@ const vercelEnvironment = process.env.VERCEL_ENV;
 const isProduction = vercelEnvironment === 'production';
 const isPreview = vercelEnvironment === 'preview';
 
-const spaceMono = Space_Mono({
-  subsets: ['latin'],
+// Hosted here rather than downloaded by next/font/google during the build. Google
+// updates its files over time, which would change the look of the text (and the
+// height of the page) from one build to the next.
+const spaceMono = localFont({
+  src: [
+    { path: './_fonts/space-mono-regular.woff2', weight: '400' },
+    { path: './_fonts/space-mono-bold.woff2', weight: '700' },
+  ],
   variable: '--font-space-mono',
-  weight: ['400', '700'],
   // Prefer no font than a wrong font.
   // TODO: Might want to change this to follow best practices
   display: 'block',
+  // Declared in globals.css. The metrics next/font/local would come up with are
+  // slightly different from the ones of next/font/google
+  adjustFontFallback: false,
+  fallback: ['Space Mono Fallback'],
 });
 
 const openGraphImage = remoteImages['opengraph-image'];

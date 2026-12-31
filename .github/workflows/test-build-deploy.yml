@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Project
         uses: ./.github/actions/project-install
 
@@ -32,7 +32,7 @@ jobs:
     needs: install
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Project
         uses: ./.github/actions/project-install
       - name: Check Format
@@ -44,7 +44,7 @@ jobs:
     needs: install
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Project
         uses: ./.github/actions/project-install
       - name: Check Lint
@@ -63,22 +63,21 @@ jobs:
       message: ${{ steps.extract-commit-info.outputs.message }}
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # For PR events, we need the commit before the auto-generated merge
           # commit so can view it on Vercel deployment dashboard
           fetch-depth: 2
       - name: Extract commit info
         id: extract-commit-info
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          echo "branch=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}" | tee -a $GITHUB_OUTPUT
-          sha=$GITHUB_SHA
-          if [[ ${{ github.event_name }} == pull_request ]]; then
-            echo "Pull request event. Use sha from PR head instead of merge commit."
-            sha=${{ github.event.pull_request.head.sha }}
-          fi
-          echo "sha=$sha" | tee -a $GITHUB_OUTPUT
-          echo "message=$(git show $sha -s --pretty=%s)" | tee -a $GITHUB_OUTPUT
+          echo "branch=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" | tee -a "$GITHUB_OUTPUT"
+          # For pull requests, use the head instead of the merge commit
+          sha=${PR_HEAD_SHA:-$GITHUB_SHA}
+          echo "sha=$sha" | tee -a "$GITHUB_OUTPUT"
+          echo "message=$(git show "$sha" -s --pretty=%s)" | tee -a "$GITHUB_OUTPUT"
 
   # CI build output (in .vercel/output) is quite large and cointains a lot of
   # files (especially dependencies of serverless functions used for react server

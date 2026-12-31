@@ -17,6 +17,9 @@ on:
       VERCEL_TOKEN:
         required: true
 
+# Values go through environment variables instead of being pasted in the scripts.
+# Otherwise a commit message with quotes or `$(...)` breaks the deployment, or is
+# run by the shell.
 jobs:
   build-and-deploy:
     name: Build & Deploy
@@ -27,61 +30,63 @@ jobs:
       url: ${{ steps.get-deployment-info.outputs.deployment-url }}
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Project
         uses: ./.github/actions/project-install
       - name: Get Script Names For This Environment
         id: get-scripts
+        env:
+          GH_ENV: ${{ inputs.gh-env }}
         run: |
-          if [[ ${{ inputs.gh-env }} == production ]]; then
-            PULL_SCRIPT=pull:ci:prod
-            BUILD_SCRIPT=build:ci:prod
-            DEPLOY_SCRIPT=deploy:ci:prod
-          elif [[ ${{ inputs.gh-env }} == staging ]]; then
-            PULL_SCRIPT=pull:ci:preview
-            BUILD_SCRIPT=build:ci:preview
-            DEPLOY_SCRIPT=deploy:ci:preview
-          elif [[ ${{ inputs.gh-env }} == development ]]; then
-            PULL_SCRIPT=pull:ci:preview
-            BUILD_SCRIPT=build:ci:preview
-            DEPLOY_SCRIPT=deploy:ci:preview
+          # Development and staging are both preview deployments for Vercel
+          TARGET=preview
+          if [[ "$GH_ENV" == production ]]; then
+            TARGET=prod
           fi
-          echo "pull=$PULL_SCRIPT" | tee -a $GITHUB_OUTPUT
-          echo "build=$BUILD_SCRIPT" | tee -a $GITHUB_OUTPUT
-          echo "deploy=$DEPLOY_SCRIPT" | tee -a $GITHUB_OUTPUT
+          echo "target=$TARGET" | tee -a "$GITHUB_OUTPUT"
       - name: Pull Vercel Environment Variables and Project Info
-        run:
-          npm run ${{steps.get-scripts.outputs.pull}} -- --token=${{
-          secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npm run pull:ci:${{ steps.get-scripts.outputs.target }}
       - name: Build
-        run:
-          npm run ${{steps.get-scripts.outputs.build}} -- --token=${{
-          secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npm run build:ci:${{ steps.get-scripts.outputs.target }}
       # Commit info is passed with --meta parameters
       # https://github.com/orgs/vercel/discussions/1246
       # https://github.com/orgs/vercel/discussions/3142 -> list of all meta fields
       - name: Deploy
         id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          COMMIT_BRANCH: ${{ inputs.commit-branch }}
+          COMMIT_SHA: ${{ inputs.commit-sha }}
+          COMMIT_MESSAGE: ${{ inputs.commit-message }}
         run: |
-          npm run ${{steps.get-scripts.outputs.deploy}} -- \
-            --token=${{ secrets.VERCEL_TOKEN }} \
-            --meta githubCommitRef="${{inputs.commit-branch}}" \
-            --meta githubCommitSha=${{inputs.commit-sha}} \
-            --meta githubCommitMessage="${{inputs.commit-message}}" \
-            > deployment.txt
+          npm run --silent deploy:ci:${{ steps.get-scripts.outputs.target }} -- \
+            --meta githubCommitRef="$COMMIT_BRANCH" \
+            --meta githubCommitSha="$COMMIT_SHA" \
+            --meta githubCommitMessage="$COMMIT_MESSAGE" \
+            > deployment.txt 2> >(tee deployment-log.txt >&2)
       - name: Get Deployment Info
         id: get-deployment-info
         run: |
-          DEPLOYMENT_URL=$(tail -n 1 deployment.txt)
-          echo "deployment-url=$DEPLOYMENT_URL" | tee -a $GITHUB_OUTPUT
-          DEPLOYMENT_ID=$(vercel inspect $DEPLOYMENT_URL --token=${{ secrets.VERCEL_TOKEN }} 2>&1 | awk '/id.*dpl_/{sub(/dpl_/,"");print $2}')
-          DEPLOYMENT_PROJECT_NAME=$(vercel inspect $DEPLOYMENT_URL --token=${{ secrets.VERCEL_TOKEN }} 2>&1 | awk '/name/{print $2}')
-          DEPLOYMENT_USER=$(vercel whoami --token=${{ secrets.VERCEL_TOKEN }} 2>&1 | awk '/^[^Vercel]/{print}')
-          echo "deployment-vercel-info-page=https://vercel.com/$DEPLOYMENT_USER/$DEPLOYMENT_PROJECT_NAME/$DEPLOYMENT_ID" | tee -a $GITHUB_OUTPUT
+          # The CLI either prints the URL on its own or in a JSON document
+          DEPLOYMENT_URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.vercel\.app' deployment.txt | head -n 1)
+          echo "deployment-url=$DEPLOYMENT_URL" | tee -a "$GITHUB_OUTPUT"
+          INFO_PAGE=$(cat deployment.txt deployment-log.txt | grep -oE 'https://vercel\.com/[a-zA-Z0-9./_-]+' | head -n 1 || true)
+          echo "deployment-vercel-info-page=$INFO_PAGE" | tee -a "$GITHUB_OUTPUT"
       - name: Display Deployment Info on Job Summary
+        env:
+          DEPLOYMENT_URL:
+            ${{ steps.get-deployment-info.outputs.deployment-url }}
+          INFO_PAGE:
+            ${{ steps.get-deployment-info.outputs.deployment-vercel-info-page }}
         run: |
-          echo "### :rocket: Succesfully deployed" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Deployed at - ${{ steps.get-deployment-info.outputs.deployment-url }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Vercel Deployment Page - ${{ steps.get-deployment-info.outputs.deployment-vercel-info-page }}" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### :rocket: Succesfully deployed"
+            echo ""
+            echo "Deployed at - $DEPLOYMENT_URL"
+            echo ""
+            echo "Vercel Deployment Page - $INFO_PAGE"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -11,10 +11,6 @@ on:
   release:
     types: [published]
 
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
 jobs:
   # Run install first before all other jobs to reuse caching afterwards
   install:
@@ -96,6 +92,8 @@ jobs:
       commit-message: ${{needs.get-commit-info.outputs.message}}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
   build-and-deploy-staging:
     if:
@@ -111,6 +109,8 @@ jobs:
       commit-message: ${{needs.get-commit-info.outputs.message}}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
   build-and-deploy-production:
     if: github.event_name == 'release'
@@ -124,3 +124,5 @@ jobs:
       commit-message: ${{needs.get-commit-info.outputs.message}}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

@@ -16,6 +16,10 @@ on:
     secrets:
       VERCEL_TOKEN:
         required: true
+      VERCEL_ORG_ID:
+        required: true
+      VERCEL_PROJECT_ID:
+        required: true
 
 # Values go through environment variables instead of being pasted in the scripts.
 # Otherwise a commit message with quotes or `$(...)` breaks the deployment, or is
@@ -24,6 +28,12 @@ jobs:
   build-and-deploy:
     name: Build & Deploy
     runs-on: ubuntu-latest
+    # A token which is limited to one project can't look for the project itself.
+    # These have to be passed as secrets by the calling workflow, because its
+    # `env` isn't available here.
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     environment:
       name: ${{ inputs.gh-env }}
       # TODO: Switch to staging and prod URLs once the domains are set up

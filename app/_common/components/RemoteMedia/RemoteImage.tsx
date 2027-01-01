@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { type ComponentProps } from 'react';
+import { optimizedImages } from './optimizedImages';
 import remoteMedia from './remoteMedia.json';
 
 export const remoteImages = remoteMedia.images;
@@ -153,11 +154,25 @@ const remoteImageAltTexts = {
   logo_vite: 'Logo - Vite',
 } satisfies Partial<Record<AnyRemoteImageName, string>>;
 
-export type RemoteImageName = keyof typeof remoteImageAltTexts;
+// Only images which were resized with `npm run images` can be used
+export type RemoteImageName = keyof typeof remoteImageAltTexts &
+  keyof typeof optimizedImages;
+
+const optimizedFolder =
+  'https://storage.googleapis.com/pierre-portfolio-assets/pierre-portfolio-v2/optimized';
+
+// The format that imageLoader.ts expects
+function getSource(name: RemoteImageName) {
+  const image = optimizedImages[name];
+  return 'fullWidth' in image
+    ? `${optimizedFolder}/${image.folder}?full=${image.fullWidth}`
+    : `${optimizedFolder}/${image.folder}/animated.webp`;
+}
 
 export function RemoteImage({
   name,
   fill,
+  earlyLoading = false,
   placeholder = 'blur',
   sizes,
   ...rest
@@ -165,22 +180,43 @@ export function RemoteImage({
   name: RemoteImageName;
   // Make sizes required for good practice
   sizes: NonNullable<NextImageProps['sizes']>;
+  // Load the image as soon as the page opens, instead of when the user scrolls
+  // close to it.
+  //
+  // The usual advice is the opposite: load images lazily, to not download what
+  // nobody looks at. Project pages are an exception on purpose:
+  // - scrolling fast to the bottom asks for all the images at once, and the
+  //   storage bucket takes a while to answer, so the last ones stayed blurry for a
+  //   second or two
+  // - they only have 5 to 28 still images, 4 MB at most on a Retina computer
+  // - whoever opens a project most likely wants to see its images
+  // - it didn't slow down the top of the page (measured in January 2027)
+  //
+  // Keep the default for the home page, which shows images of every project.
+  // Animated images ignore this, because they weigh up to 5 MB each and would slow
+  // down all the others.
+  earlyLoading?: boolean;
 } & Omit<
   NextImageProps,
-  'src' | 'alt' | 'width' | 'height' | 'blurDataUrl' | 'sizes'
+  'src' | 'alt' | 'width' | 'height' | 'blurDataUrl' | 'sizes' | 'quality'
 >) {
-  const { width, height, blurDataURL, src } = remoteImages[name];
+  const { width, height, blurDataURL } = remoteImages[name];
   const alt = remoteImageAltTexts[name];
   const sizeProperties = fill ? { fill: true } : { width, height };
 
   return (
     <Image
-      src={decodeURIComponent(src)}
+      src={getSource(name)}
       alt={alt}
       {...sizeProperties}
       placeholder={placeholder}
       blurDataURL={blurDataURL}
       sizes={sizes}
+      loading={
+        earlyLoading && !('animated' in optimizedImages[name])
+          ? 'eager'
+          : undefined
+      }
       {...rest}
     />
   );

@@ -1,8 +1,7 @@
-import resolveConfig from 'tailwindcss/resolveConfig';
 import { useEffect, useState } from 'react';
 import tailwindConfig from '@configs/tailwind.config';
 
-const breakpoints = resolveConfig(tailwindConfig).theme.screens;
+const breakpoints = tailwindConfig.theme.screens;
 
 type MobileFirstBreakpoint = keyof typeof breakpoints | '0';
 

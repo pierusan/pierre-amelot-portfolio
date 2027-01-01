@@ -3,7 +3,6 @@
 import { type MouseEventHandler, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { Route } from 'next';
-import resolveConfig from 'tailwindcss/resolveConfig';
 import styles from './projectCard.module.css';
 import { Badge } from '@/components/Badge';
 import { RemoteImage } from '@/components/RemoteMedia';
@@ -11,8 +10,7 @@ import { cn } from '@/cn';
 import tailwindConfig from '@configs/tailwind.config';
 import { ProjectKey, projects, svgIds } from '@/constants';
 
-const projectCardMaxWidth =
-  resolveConfig(tailwindConfig).theme.width['paragraph-md'];
+const projectCardMaxWidth = tailwindConfig.theme.width['paragraph-md'];
 
 function ProjectCardBackground({ className }: { className?: string }) {
   return (
@@ -34,10 +32,7 @@ function ProjectCardBackground({ className }: { className?: string }) {
 
       {/* Background color, especially for readability on small screens where the rocks will be behind */}
       <div
-        className={cn(
-          'bg-opacity-[0.9] md:bg-opacity-[0.2]',
-          'bg-[hsl(177,61%,9%)]'
-        )}
+        className={cn('bg-[hsla(177,61%,9%,0.9)] md:bg-[hsla(177,61%,9%,0.2)]')}
       />
 
       {/* Noise fading from top to bottom */}
@@ -126,8 +121,8 @@ export function ProjectCard({
             <p className="text-body-md">{project.subtitle}</p>
           </header>
           {Object.entries(project.badges).map(([tagName, badges]) => (
-            <dl className="flex items-center gap-xs " key={tagName}>
-              <dt className="text-body-xs uppercase tracking-wider md:text-details-md md:font-details">
+            <dl className="flex items-center gap-xs" key={tagName}>
+              <dt className="text-body-xs tracking-wider uppercase md:text-details-md md:font-details">
                 {tagName}
                 {/* TODO: Switch to UX Research */}
               </dt>

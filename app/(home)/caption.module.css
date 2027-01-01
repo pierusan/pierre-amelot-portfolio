@@ -1,3 +1,5 @@
+@reference '../globals.css';
+
 .captioned-text {
   /* highlight the text before JS has loaded */
   &:not(:has(> div)) {

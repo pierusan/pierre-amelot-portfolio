@@ -52,7 +52,18 @@ hassle of Git LFS or custom download scripts. Next doesn't generate blurred
 image placeholders for remote images so I wrote
 [a script](https://github.com/pierusan/remote-images-for-next) with the
 [Plaiceholder](https://plaiceholder.co/docs) library to generate them for all
-the images in my bucket.
+the images in my bucket. It gives `remoteMedia.json`.
+
+The website shows resized copies, in the `optimized` folder of the same bucket.
+Vercel doesn't optimize them, because that used up its free allowance and broke
+the live website once (see `images` in `next.config.mjs`). To add or replace an
+image:
+
+1. Upload the original to the bucket, and update `remoteMedia.json`
+2. Make the copies with `npm run images -- <image name>`
+3. Upload them with `npm run images:upload`. It needs the
+   [gcloud CLI](https://cloud.google.com/sdk/docs/install)
+4. Commit `optimizedImages.ts`
 
 ## CI
 
@@ -69,6 +80,17 @@ notes, and deploys the portfolio to production.
 
 I hooked the dev, staging, and prod deployments to Github Deployments for a
 nicer overview and links in the github UI.
+
+## Security Alerts
+
+`overrides` in `package.json` only replaces outdated packages used by SVGR and
+the Vercel CLI, to clear the alerts. Remove the ones that `npm audit` doesn't
+need anymore.
+
+## Visual Tests
+
+[tests/visual](./tests/visual/README.md) has scripts to compare two versions of
+the website with screenshots. I only use them for big upgrades.
 
 ## File Structure
 
@@ -126,7 +148,8 @@ move them to `app/_common/components` directory.
 - Individual preview links are really nice
 - Natural choice for Next.js to host server and work with React server
   components (with serverless functions on the edge)
-- Nice that image optimization runs on the edge with nice caching
+- Nice that image optimization runs on the edge with nice caching (not used
+  anymore, see [Images](#images))
 
 ### What I don't love
 

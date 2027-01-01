@@ -1,20 +1,24 @@
+import { fileURLToPath } from 'node:url';
 import createMDX from '@next/mdx';
-import rehypeSlug from 'rehype-slug';
-import { rehypeExportToc } from './rehypeExportToc.mjs';
+import { screenImageWidths, smallImageWidths } from './imageWidths.mjs';
 
 const withMDX = createMDX({
   extension: /\.mdx?$/,
   options: {
     remarkPlugins: [],
+    // Turbopack needs the names of the plugins rather than their functions
     rehypePlugins: [
       // Add ids to headings (to link to them in the ToC)
-      rehypeSlug,
+      'rehype-slug',
       // Export the file table of contents during compilation. This is more
       // flexible than the approach of https://github.com/remarkjs/remark-toc
       // which injects it directly as a unordered list in the markdown. If we
       // need to use the ToC in the markdown, it can be still be passed as a
       // prop to the MDX component.
-      [rehypeExportToc, { namedExport: 'tableOfContents' }],
+      [
+        fileURLToPath(new URL('rehypeExportToc.mjs', import.meta.url)),
+        { namedExport: 'tableOfContents' },
+      ],
     ],
   },
 });
@@ -29,53 +33,42 @@ const nextConfig = {
   reactStrictMode: true,
   // https://docs.pmnd.rs/react-three-fiber/getting-started/installation#next.js-13.1-or-latest-version
   transpilePackages: ['three'],
+  // Images are resized once by scripts/optimizeImages.mjs and served as plain
+  // files from the storage bucket, instead of being optimized by Vercel on demand
+  // (which is what `next/image` does by default).
+  //
+  // Don't go back to the default. On December 31, 2026 it broke most images of the
+  // live website on phones and Retina screens. What happened:
+  // - Vercel's free plan allows 5,000 transformations and 100,000 "cache writes"
+  //   (blocks of stored data) a month, shared by all the projects of the account
+  // - the storage bucket sends `cache-control: max-age=3600`, so Vercel threw the
+  //   results away after an hour and did it all again for the next visitor. A
+  //   hundred images that never change were enough to reach 80,000 cache writes
+  // - comparing the live website with an upgrade (tests/visual) then loaded every
+  //   image dozens of times in an afternoon: 103,000 cache writes and 5,100
+  //   transformations
+  // - above the allowance, Vercel answers "402 Payment Required" for every size
+  //   that isn't in its cache, and the image is broken
+  // A longer cache (`minimumCacheTTL`) only makes this slower to happen.
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'storage.googleapis.com',
-        port: '',
-        pathname: '/pierre-portfolio-assets/pierre-portfolio-v2/**',
-      },
-    ],
+    loader: 'custom',
+    loaderFile: './imageLoader.ts',
+    imageSizes: smallImageWidths,
+    deviceSizes: screenImageWidths,
   },
-  experimental: {
-    typedRoutes: true,
-    // Can't use Rust for now because plugins aren't supported as of Nov 2023
-    // mdxRs: true,
-  },
-  // The svgr docs don't seem to work with latest Next so we're using the fix
-  // mentioned here:
-  // https://github.com/vercel/next.js/issues/48177#issuecomment-1557354538
-  webpack(config) {
-    // Configures webpack to handle SVG files with SVGR. SVGR optimizes and transforms SVG files
-    // into React components. See https://react-svgr.com/docs/next/
-
-    // Grab the existing rule that handles SVG imports
-    const fileLoaderRule = config.module.rules.find((rule) =>
-      rule.test?.test?.('.svg')
-    );
-
-    config.module.rules.push(
-      // Reapply the existing rule, but only for svg imports ending in ?url
-      {
-        ...fileLoaderRule,
-        test: /\.svg$/i,
-        resourceQuery: /url/, // *.svg?url
-      },
-      // Convert all other *.svg imports to React components
-      {
-        test: /\.svg$/i,
-        issuer: fileLoaderRule.issuer,
-        resourceQuery: { not: [...fileLoaderRule.resourceQuery.not, /url/] }, // exclude if *.svg?url
-        use: ['@svgr/webpack'],
-      }
-    );
-
-    // Modify the file loader rule to ignore *.svg, since we have it handled now.
-    fileLoaderRule.exclude = /\.svg$/i;
-
-    return config;
+  typedRoutes: true,
+  turbopack: {
+    rules: {
+      // SVG files are imported as React components with SVGR, except for the ones
+      // ending in ?url
+      '*.svg': [
+        {
+          condition: { not: { query: /url/ } },
+          loaders: ['@svgr/webpack'],
+          as: '*.js',
+        },
+      ],
+    },
   },
 };
 

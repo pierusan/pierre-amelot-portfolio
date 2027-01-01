@@ -8,7 +8,7 @@ import { toString as hastNodeToString } from 'hast-util-to-string';
 
 // Rehype plugins work on a MDX HTML/Hypertext Abstract Syntax Tree (MdxHast)
 // https://github.com/mdx-js/specification#how-does-it-work
-export function rehypeExportToc(options) {
+export default function rehypeExportToc(options) {
   return (tree) => {
     const namedExport = (options && options.namedExport) || 'toc';
 

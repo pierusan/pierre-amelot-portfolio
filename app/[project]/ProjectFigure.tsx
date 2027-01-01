@@ -11,14 +11,14 @@ export function ProjectFigure({
   return (
     <figure
       className={cn(
-        'mb-8 mt-9 w-full md:mb-14',
+        'mt-9 mb-8 w-full md:mb-14',
         'flex flex-col gap-[0.5rem]',
         '[&>*:first-child]:w-full'
       )}
     >
       {children}
       {caption && (
-        <figcaption className="text-center text-details-md uppercase text-main-subtle">
+        <figcaption className="text-center text-details-md text-main-subtle uppercase">
           <p>{caption}</p>
         </figcaption>
       )}

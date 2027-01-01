@@ -40,8 +40,8 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       <p
         className={cn(
           className,
-          ' my-6 text-body-md',
-          '[h1+&]:mb-16 [h1+&]:mt-0 [h1+&]:text-body-lg'
+          'my-6 text-body-md',
+          '[h1+&]:mt-0 [h1+&]:mb-16 [h1+&]:text-body-lg'
         )}
         {...rest}
       >
@@ -50,7 +50,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     em: ({ children, className, ...rest }) => (
       <em
-        className={cn(className, 'font-normal not-italic text-main-strong')}
+        className={cn(className, 'font-normal text-main-strong not-italic')}
         {...rest}
       >
         {children}

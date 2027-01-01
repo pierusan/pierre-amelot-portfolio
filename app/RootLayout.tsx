@@ -49,7 +49,16 @@ export const metadata: Metadata = {
 
 export function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${spaceMono.variable}`}>
+    <html
+      lang="en"
+      className={`${spaceMono.variable}`}
+      // globals.css enables smooth scrolling, for links to a section of the same
+      // page. Without this attribute, opening another page would also scroll
+      // smoothly all the way up, instead of starting at the top. Next.js took care
+      // of it by itself before version 16:
+      // https://nextjs.org/docs/messages/missing-data-scroll-behavior
+      data-scroll-behavior="smooth"
+    >
       <body
         className={cn(
           // Add max width for body and center the content on very large screens

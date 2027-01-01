@@ -9,7 +9,7 @@ import { cn } from '@/cn';
 import { Icon } from '@/components/Icon';
 
 export function generateStaticParams() {
-  return Object.keys(projectWriteUps);
+  return Object.keys(projectWriteUps).map((project) => ({ project }));
 }
 type WrittenProject = keyof typeof projectWriteUps;
 
@@ -60,13 +60,13 @@ export function ProjectFooterNav({ project }: { project: WrittenProject }) {
 
   return (
     <nav
-      className={cn('absolute bottom-0 left-0 right-0', 'flex justify-between')}
+      className={cn('absolute right-0 bottom-0 left-0', 'flex justify-between')}
     >
       <Link
         className={cn(
           'p-md',
           'flex flex-nowrap items-center gap-[1rem]',
-          'uppercase text-main-subtle transition-colors hover:text-main'
+          'text-main-subtle uppercase transition-colors hover:text-main'
         )}
         href={`/${previousProj}`}
       >
@@ -77,7 +77,7 @@ export function ProjectFooterNav({ project }: { project: WrittenProject }) {
         className={cn(
           'p-md',
           'flex flex-nowrap items-center gap-[1rem]',
-          'uppercase text-main-subtle transition-colors hover:text-main'
+          'text-main-subtle uppercase transition-colors hover:text-main'
         )}
         href={`/${nextProj}`}
       >
@@ -88,12 +88,12 @@ export function ProjectFooterNav({ project }: { project: WrittenProject }) {
   );
 }
 
-export function ProjectPage({
+export async function ProjectPage({
   params,
 }: {
-  params: { project: WrittenProject };
+  params: Promise<{ project: WrittenProject }>;
 }) {
-  const { project } = params;
+  const { project } = await params;
   const ProjectContent = projectWriteUps[project].content;
 
   return (

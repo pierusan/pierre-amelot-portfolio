@@ -11,7 +11,7 @@ type SectionBounds = {
 export type TocHeading = { value: string; id: string };
 
 export function useHighlightToCLinks(
-  tocRef: RefObject<HTMLElement>,
+  tocRef: RefObject<HTMLElement | null>,
   headings2: { value: string; id: string }[],
   highlightClass: string
 ) {

@@ -39,7 +39,7 @@ export function DesktopProjectToC({
               href={`#${id}`}
               className={cn(
                 'p-2xs',
-                'text-details-md uppercase text-main-subtle xl:whitespace-nowrap',
+                'text-details-md text-main-subtle uppercase xl:whitespace-nowrap',
                 'flex items-center gap-sm',
                 'transition-all',
                 'group hover:text-main [&.in-view]:text-main'
@@ -92,13 +92,13 @@ export function DesktopProjectToC({
               'xl:whitespace-nowrap'
             )}
           >
-            <p className={cn('xl:order-0 lg:order-1', className)}>
+            <p className={cn('lg:order-1 xl:order-0', className)}>
               {projects[nextProject].linkName}
             </p>
             <Icon
               name="pinRight"
               size="1.33em"
-              className={cn('lg:order-0 shrink-0 xl:order-1')}
+              className={cn('shrink-0 lg:order-0 xl:order-1')}
             />
           </Link>
         </li>
@@ -131,7 +131,7 @@ function MobileProjectToCList({
               className={cn(
                 'block p-3xs',
                 'xl:whitespace-nowrap',
-                ' [&.in-view]:text-main'
+                '[&.in-view]:text-main'
               )}
               data-umami-event={`Scroll to ${value}`}
             >

@@ -13,7 +13,7 @@ export function LessonsLearnedTitle({
   return (
     <h3
       className={cn(
-        'pb-[1.5rem] pt-[3rem] text-heading-sm',
+        'pt-[3rem] pb-[1.5rem] text-heading-sm',
         'flex items-center gap-xs',
         animationClasses.homeLessonsLearnedMainContent
       )}

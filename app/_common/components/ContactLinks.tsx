@@ -19,7 +19,7 @@ function LinksList<T extends BroadSVGLength>({
     <ol
       id={id}
       className={cn(
-        'uppercase [&_li:hover]:text-main [&_li]:transition-colors',
+        'uppercase [&_li]:transition-colors [&_li:hover]:text-main',
         className
       )}
     >
@@ -74,7 +74,7 @@ export function MobileContactLinks({ className }: { className?: string }) {
         className
       )}
     >
-      <Link href={'/'} className="whitespace-nowrap text-heading-xs">
+      <Link href={'/'} className="text-heading-xs whitespace-nowrap">
         Pierre Amelot
       </Link>
       <LinksList

@@ -16,16 +16,6 @@
   }
 }
 
-/* Takes the same space as Space Mono until it's loaded */
-@font-face {
-  font-family: 'Space Mono Fallback';
-  src: local('Arial');
-  ascent-override: 80.78%;
-  descent-override: 26.04%;
-  line-gap-override: 0%;
-  size-adjust: 138.65%;
-}
-
 :root {
   /* For variations of the complex background colors */
   --backdrop-hue: 177;

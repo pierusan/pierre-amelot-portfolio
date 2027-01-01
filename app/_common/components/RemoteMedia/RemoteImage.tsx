@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { type ComponentProps } from 'react';
-import optimizedImages from './optimizedImages.json';
+import { optimizedImages } from './optimizedImages';
 import remoteMedia from './remoteMedia.json';
 
 export const remoteImages = remoteMedia.images;

@@ -64,7 +64,7 @@ replace an image:
 
 1. Upload it to the bucket, and update `remoteMedia.json`
 2. Run `npm run images -- <image name>`
-3. Commit `public/images` and `optimizedImages.json`
+3. Commit `public/images` and `optimizedImages.ts`
 
 Everything has to stay under 100 MB, the most that a free Vercel account can
 upload for a deployment. It's 85 MB now.

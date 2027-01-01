@@ -42,57 +42,28 @@ nvm install && nvm use && npm install
 npm run dev
 ```
 
-# Check That Nothing Changed Visually
-
-Before updating libraries, or releasing, compare a build with the live website:
-screenshots, animations, and styles of the elements. See
-[tests/visual](./tests/visual/README.md).
-
 # Implementation Decisions
 
 ## Images
 
-The original images are on a public Google Cloud bucket. Next doesn't generate
-blurred image placeholders for remote images so I wrote
+I host images on a public Google Cloud bucket rather than keeping them locally.
+This lets me recreate/deploy the project on another machine or in CI without the
+hassle of Git LFS or custom download scripts. Next doesn't generate blurred
+image placeholders for remote images so I wrote
 [a script](https://github.com/pierusan/remote-images-for-next) with the
 [Plaiceholder](https://plaiceholder.co/docs) library to generate them for all
 the images in my bucket. It gives `remoteMedia.json`.
 
-The website doesn't show these originals, which are heavy. It shows resized
-copies, which are in the `optimized` folder of the same bucket. To add or
-replace an image:
+The website shows resized copies, in the `optimized` folder of the same bucket.
+Vercel doesn't optimize them, because that used up its free allowance and broke
+the live website once (see `images` in `next.config.mjs`). To add or replace an
+image:
 
 1. Upload the original to the bucket, and update `remoteMedia.json`
-2. Run `npm run images -- <image name>`, which saves the copies in
-   `optimized-images`
-3. Run `npm run images:upload` to copy them to the bucket. It needs the
-   [gcloud CLI](https://cloud.google.com/sdk/docs/install), signed in with the
-   account of the bucket
-4. Commit `optimizedImages.ts`. The image is broken if it's deployed before step
-   3
-
-The name of a copy changes with its content, so browsers keep them for a year
-and never show an old one. Copies that aren't used anymore can stay in the
-bucket: older deployments still need them. They aren't in this repository
-because they would add 85 MB, and every replaced image would stay in its history
-forever.
-
-### Why not let Vercel optimize them?
-
-That's how it worked until December 31, 2026, when most images of the live
-website broke on phones and Retina screens:
-
-- Vercel's free plan allows 5,000 transformations and 100,000 cache writes a
-  month, for all the projects of the account together
-- The bucket asks to only keep images for an hour, so Vercel kept resizing the
-  same hundred images. This alone reached 80,000 cache writes
-- While upgrading the website, Claude compared it with the live one with
-  automated screenshots. They loaded every image dozens of times, and animated
-  GIFs in full, which brought it to 103,000 cache writes
-- Above the allowance, Vercel refuses to make new sizes ("402 Payment Required")
-
-Plain files don't count towards this allowance. The visual tests also load each
-image of a website only once now.
+2. Make the copies with `npm run images -- <image name>`
+3. Upload them with `npm run images:upload`. It needs the
+   [gcloud CLI](https://cloud.google.com/sdk/docs/install)
+4. Commit `optimizedImages.ts`
 
 ## CI
 
@@ -112,16 +83,14 @@ nicer overview and links in the github UI.
 
 ## Security Alerts
 
-`overrides` in `package.json` replaces outdated packages that other packages
-insist on, which `npm audit` and Dependabot warn about:
+`overrides` in `package.json` only replaces outdated packages used by SVGR and
+the Vercel CLI, to clear the alerts. Remove the ones that `npm audit` doesn't
+need anymore.
 
-- `css-select`, `css-what`, and `domutils` are used by SVGR to optimize the SVG
-  icons during the build
-- All the others come from `@vercel/cli-support`, a part of the Vercel CLI which
-  is only installed on systems like FreeBSD, so they never run on Mac, Windows,
-  Linux, or in CI. They are only there to clear the alerts.
+## Visual Tests
 
-An override can be removed once `npm audit` stays silent without it.
+[tests/visual](./tests/visual/README.md) has scripts to compare two versions of
+the website with screenshots. I only use them for big upgrades.
 
 ## File Structure
 

@@ -181,10 +181,20 @@ export function RemoteImage({
   // Make sizes required for good practice
   sizes: NonNullable<NextImageProps['sizes']>;
   // Load the image as soon as the page opens, instead of when the user scrolls
-  // close to it. The storage bucket takes a while to answer, and scrolling fast to
-  // the bottom of a project asks for all the images at once, so the last ones used
-  // to stay blurry for a second or two. Animated images ignore it, because they
-  // weigh up to 5 MB and would slow down all the others.
+  // close to it.
+  //
+  // The usual advice is the opposite: load images lazily, to not download what
+  // nobody looks at. Project pages are an exception on purpose:
+  // - scrolling fast to the bottom asks for all the images at once, and the
+  //   storage bucket takes a while to answer, so the last ones stayed blurry for a
+  //   second or two
+  // - they only have 5 to 28 still images, 4 MB at most on a Retina computer
+  // - whoever opens a project most likely wants to see its images
+  // - it didn't slow down the top of the page (measured in January 2027)
+  //
+  // Keep the default for the home page, which shows images of every project.
+  // Animated images ignore this, because they weigh up to 5 MB each and would slow
+  // down all the others.
   earlyLoading?: boolean;
 } & Omit<
   NextImageProps,

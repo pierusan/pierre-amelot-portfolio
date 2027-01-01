@@ -263,46 +263,41 @@ class Session {
   }
 }
 
-// Every image is only requested once from a website, and then comes from
-// IMAGES=<folder>, even in the next runs.
+// Every image is only requested once, and then comes from IMAGES=<folder>, even in
+// the next runs. Images of a local build come from the storage bucket, which has to
+// pay for the traffic, so it's required there too.
 //
 // This matters: on December 31, 2026, these screenshots loaded all the images of
 // the live website dozens of times (and its animated GIFs in full), which used up
 // the image allowance of Vercel. Most images of the live website were then broken
 // on phones and Retina screens. See `images` in next.config.mjs.
-const isLocal = ['localhost', '127.0.0.1'].includes(new URL(baseUrl).hostname);
 const imageFolder = process.env.IMAGES;
-if (!isLocal && !imageFolder) {
-  throw new Error(
-    'Set IMAGES=<folder> to only load the images of a website once'
-  );
+if (!imageFolder) {
+  throw new Error('Set IMAGES=<folder> to only load images once');
 }
-const imageUrl = /\/_next\/image\?|\/images\//;
+// The live website used /_next/image until the upgrade of December 2026
+const imageUrl = /\/_next\/image\?|\/pierre-portfolio-v2\/optimized\//;
 const animatedImage = /\.gif(&|$)|\/animated\.webp$/;
 // GIFs are read from the storage bucket, since Next.js doesn't change them
 const originalUrl = (url) => new URL(url).searchParams.get('url') ?? url;
 const pendingImages = new Map();
 async function loadImage(url) {
   const { search, pathname } = new URL(url);
-  const file =
-    imageFolder &&
-    path.join(
-      imageFolder,
-      createHash('sha1')
-        .update(search || pathname)
-        .digest('hex')
-    );
-  if (file && existsSync(file)) return readFile(file);
+  const file = path.join(
+    imageFolder,
+    createHash('sha1')
+      .update(search || pathname)
+      .digest('hex')
+  );
+  if (existsSync(file)) return readFile(file);
   const source = animatedImage.test(url) ? originalUrl(url) : url;
   const response = await fetch(source, {
     headers: { accept: 'image/webp,image/*' },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${source}`);
   const body = Buffer.from(await response.arrayBuffer());
-  if (file) {
-    await mkdir(imageFolder, { recursive: true });
-    await writeFile(file, body);
-  }
+  await mkdir(imageFolder, { recursive: true });
+  await writeFile(file, body);
   return body;
 }
 function getImage(url) {

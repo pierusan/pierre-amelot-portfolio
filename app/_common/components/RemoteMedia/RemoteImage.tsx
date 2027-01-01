@@ -158,12 +158,15 @@ const remoteImageAltTexts = {
 export type RemoteImageName = keyof typeof remoteImageAltTexts &
   keyof typeof optimizedImages;
 
+const optimizedFolder =
+  'https://storage.googleapis.com/pierre-portfolio-assets/pierre-portfolio-v2/optimized';
+
 // The format that imageLoader.ts expects
 function getSource(name: RemoteImageName) {
   const image = optimizedImages[name];
   return 'fullWidth' in image
-    ? `/images/${image.folder}?full=${image.fullWidth}`
-    : `/images/${image.folder}/animated.webp`;
+    ? `${optimizedFolder}/${image.folder}?full=${image.fullWidth}`
+    : `${optimizedFolder}/${image.folder}/animated.webp`;
 }
 
 export function RemoteImage({

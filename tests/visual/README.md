@@ -16,7 +16,7 @@ IMAGES=/tmp/images node tests/visual/capture.mjs https://www.pierreamelot.com /t
 IMAGES=/tmp/images node tests/visual/capture.mjs https://www.pierreamelot.com /tmp/live2
 
 npm run build && npm run start
-node tests/visual/capture.mjs http://localhost:3000 /tmp/local
+IMAGES=/tmp/images node tests/visual/capture.mjs http://localhost:3000 /tmp/local
 
 node tests/visual/compare.mjs /tmp/live1,/tmp/live2 /tmp/local /tmp/differences
 ```
@@ -24,9 +24,8 @@ node tests/visual/compare.mjs /tmp/live1,/tmp/live2 /tmp/local /tmp/differences
 **Go easy on the live website.** On December 31, 2026, these screenshots used up
 the monthly image allowance of Vercel, and broke images for visitors (see
 "Images" in the main README). `IMAGES` is the folder where images are kept, so
-that each one is only requested once. It's required for anything that isn't
-local. Keep the captures of the live website and reuse them, rather than making
-new ones.
+that each one is only requested once. Keep the captures of the live website and
+reuse them, rather than making new ones.
 
 Side by side images of what changed are in the last folder. To only run some
 scenarios, add parts of their names at the end of a capture command, separated

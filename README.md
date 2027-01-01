@@ -58,16 +58,24 @@ blurred image placeholders for remote images so I wrote
 [Plaiceholder](https://plaiceholder.co/docs) library to generate them for all
 the images in my bucket. It gives `remoteMedia.json`.
 
-The website doesn't show these originals, which are heavy. It serves the resized
-copies in `public/images`, which are committed to this repository. To add or
+The website doesn't show these originals, which are heavy. It shows resized
+copies, which are in the `optimized` folder of the same bucket. To add or
 replace an image:
 
-1. Upload it to the bucket, and update `remoteMedia.json`
-2. Run `npm run images -- <image name>`
-3. Commit `public/images` and `optimizedImages.ts`
+1. Upload the original to the bucket, and update `remoteMedia.json`
+2. Run `npm run images -- <image name>`, which saves the copies in
+   `optimized-images`
+3. Run `npm run images:upload` to copy them to the bucket. It needs the
+   [gcloud CLI](https://cloud.google.com/sdk/docs/install), signed in with the
+   account of the bucket
+4. Commit `optimizedImages.ts`. The image is broken if it's deployed before step
+   3
 
-Everything has to stay under 100 MB, the most that a free Vercel account can
-upload for a deployment. It's 85 MB now.
+The name of a copy changes with its content, so browsers keep them for a year
+and never show an old one. Copies that aren't used anymore can stay in the
+bucket: older deployments still need them. They aren't in this repository
+because they would add 85 MB, and every replaced image would stay in its history
+forever.
 
 ### Why not let Vercel optimize them?
 

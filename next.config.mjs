@@ -34,8 +34,8 @@ const nextConfig = {
   // https://docs.pmnd.rs/react-three-fiber/getting-started/installation#next.js-13.1-or-latest-version
   transpilePackages: ['three'],
   // Images are resized once by scripts/optimizeImages.mjs and served as plain
-  // files, instead of being optimized by Vercel on demand (which is what
-  // `next/image` does by default).
+  // files from the storage bucket, instead of being optimized by Vercel on demand
+  // (which is what `next/image` does by default).
   //
   // Don't go back to the default. On December 31, 2026 it broke most images of the
   // live website on phones and Retina screens. What happened:
@@ -56,19 +56,6 @@ const nextConfig = {
     imageSizes: smallImageWidths,
     deviceSizes: screenImageWidths,
   },
-  // The names of these files change with their content, so browsers can keep them
-  // forever
-  headers: () => [
-    {
-      source: '/images/:path*',
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
-    },
-  ],
   typedRoutes: true,
   turbopack: {
     rules: {

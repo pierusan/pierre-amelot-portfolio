@@ -13,6 +13,7 @@
     "start": "next start",
     "lint": "eslint .",
     "images": "node scripts/optimizeImages.mjs",
+    "images:upload": "gcloud storage rsync --recursive --cache-control='public, max-age=31536000, immutable' --content-type=image/webp optimized-images gs://pierre-portfolio-assets/pierre-portfolio-v2/optimized",
     "format:check": "prettier --check .",
     "pull": "vercel pull",
     "pull:ci:preview": "vercel pull --yes --environment=preview",

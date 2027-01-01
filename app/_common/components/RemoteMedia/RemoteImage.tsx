@@ -172,6 +172,7 @@ function getSource(name: RemoteImageName) {
 export function RemoteImage({
   name,
   fill,
+  earlyLoading = false,
   placeholder = 'blur',
   sizes,
   ...rest
@@ -179,6 +180,12 @@ export function RemoteImage({
   name: RemoteImageName;
   // Make sizes required for good practice
   sizes: NonNullable<NextImageProps['sizes']>;
+  // Load the image as soon as the page opens, instead of when the user scrolls
+  // close to it. The storage bucket takes a while to answer, and scrolling fast to
+  // the bottom of a project asks for all the images at once, so the last ones used
+  // to stay blurry for a second or two. Animated images ignore it, because they
+  // weigh up to 5 MB and would slow down all the others.
+  earlyLoading?: boolean;
 } & Omit<
   NextImageProps,
   'src' | 'alt' | 'width' | 'height' | 'blurDataUrl' | 'sizes' | 'quality'
@@ -195,6 +202,11 @@ export function RemoteImage({
       placeholder={placeholder}
       blurDataURL={blurDataURL}
       sizes={sizes}
+      loading={
+        earlyLoading && !('animated' in optimizedImages[name])
+          ? 'eager'
+          : undefined
+      }
       {...rest}
     />
   );

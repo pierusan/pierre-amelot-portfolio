@@ -14,6 +14,7 @@ export function ProjectImage({
   return (
     <ProjectFigure caption={caption}>
       <RemoteImage
+        earlyLoading
         sizes={`(min-width:${lgBreakpoint}) ${projectContentWidth}, min(100vw, ${projectContentWidth})`}
         {...remoteImageProps}
       />

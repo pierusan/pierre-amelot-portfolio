@@ -28,6 +28,7 @@ export function ProjectParagraphWithImages({
         {imageNames.map((imageName) => (
           <RemoteImage
             key={imageName}
+            earlyLoading
             sizes={imageWidth}
             name={imageName}
             style={{ width: imageWidth }}

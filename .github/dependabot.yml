@@ -26,9 +26,6 @@ updates:
           - 'minor'
           - 'patch'
     ignore:
-      # Version 2.1 has other shapes for some icons
-      - dependency-name: '@phosphor-icons/react'
-        versions: ['>=2.1.0']
       # Limited by eslint-config-next and its plugins
       - dependency-name: 'eslint'
         versions: ['>=10']

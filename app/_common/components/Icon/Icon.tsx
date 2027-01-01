@@ -24,7 +24,7 @@ import {
   TerminalWindow,
   UserFocus,
   UsersThree,
-} from '@phosphor-icons/react/dist/ssr/index';
+} from '@phosphor-icons/react/ssr';
 // Lucide https://lucide.dev/icons/
 import { Palette } from 'lucide-react';
 // Feather https://feathericons.com/
